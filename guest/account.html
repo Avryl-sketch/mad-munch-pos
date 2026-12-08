@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mad Munch | My Account</title>
+
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/guest.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/guest-auth.js" defer></script>
+    <link rel="stylesheet" href="../css/mad-munch-ai.css">
+</head>
+
+<body>
+<div class="app guest-app">
+
+    <aside class="sidebar">
+<a class="brand" href="home.html">
+    <div class="brand-icon">
+        <img src="../assets/mad-munch-logo.jpg" alt="Mad Munch logo">
+    </div>
+
+    <div class="brand-text">
+        <h2>MAD MUNCH</h2>
+        <p>Restaurant Management</p>
+    </div>
+</a>
+
+        <p class="section-label">SWITCH PORTAL</p>
+
+        <div class="portal-switch">
+            <a class="portal-btn" href="../index.html">🖥️ Admin</a>
+            <a class="portal-btn active" href="home.html"
+               aria-label="Guest portal">👤 Guest</a>
+        </div>
+
+        <p class="section-label">GUEST NAVIGATION</p>
+
+        <nav class="navigation" aria-label="Guest navigation">
+            <a class="nav-link" href="home.html">
+                <span class="nav-icon">⌂</span>
+                <span class="nav-text">Home</span>
+            </a>
+            <a class="nav-link" href="menu.html">
+                <span class="nav-icon">🍽</span>
+                <span class="nav-text">Food Menu</span>
+            </a>
+            <a class="nav-link" href="cart.html">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-text">My Cart</span>
+                <span class="guest-cart-count" id="sidebar-cart-count">0</span>
+            </a>
+            <a class="nav-link" href="order.html">
+                <span class="nav-icon">☷</span>
+                <span class="nav-text">My Orders</span>
+            </a>
+            <a class="nav-link" href="my-bill.html">
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">My Bill</span>
+            </a>
+            <a class="nav-link" href="feedback.html">
+                <span class="nav-icon">✉</span>
+                <span class="nav-text">Feedback</span>
+            </a>
+            <a class="nav-link active" href="account.html" aria-current="page">
+                <span class="nav-icon">♙</span>
+                <span class="nav-text">My Account</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div>● Guest Portal</div>
+            <div>Restaurant Management</div>
+            <div>RestoPOS v1.0</div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">My Account</h1>
+                <p class="page-subtitle">Manage your profile and restaurant activity.</p>
+            </div>
+
+            <div class="guest-topbar-actions">
+                <a class="guest-cart-button" href="cart.html">
+                    <span>🛒</span>
+                    <span>My Cart</span>
+                    <span class="guest-cart-count" id="topbar-cart-count">0</span>
+                </a>
+                <a class="guest-account-button" href="account.html"
+                   aria-label="My Account">♙</a>
+            </div>
+        </header>
+
+        <section class="content guest-content">
+            <section class="account-welcome">
+                <div class="account-avatar" aria-hidden="true">♙</div>
+                <div class="account-welcome-text">
+                    <span class="account-eyebrow">YOUR MAD MUNCH ACCOUNT</span>
+                    <h2>Welcome, <span data-guest-name>Guest</span>!</h2>
+                    <p>Manage your personal details and keep track of your dining activity.</p>
+                </div>
+            </section>
+
+            <div id="account-message" class="account-message"
+                 role="status" aria-live="polite"></div>
+
+            <section class="account-grid">
+
+                <article class="account-card account-profile-card">
+                    <div class="account-card-heading">
+                        <div>
+                            <h2>Personal Information</h2>
+                            <p>Keep your contact details up to date.</p>
+                        </div>
+                        <span class="account-card-icon">♙</span>
+                    </div>
+
+                    <form id="profile-form">
+                        <div class="account-detail">
+                            <label class="account-detail-label" for="profile-name-input">Full Name</label>
+                            <input class="account-input" id="profile-name-input"
+                                   name="full_name" type="text" maxlength="100"
+                                   autocomplete="name" required>
+                        </div>
+
+                        <div class="account-detail">
+                            <label class="account-detail-label" for="profile-phone-input">Phone Number</label>
+                            <input class="account-input" id="profile-phone-input"
+                                   name="phone" type="tel" maxlength="30"
+                                   autocomplete="tel" placeholder="Enter your phone number">
+                        </div>
+
+                        <div class="account-detail">
+                            <label class="account-detail-label" for="profile-address-input">Address</label>
+                            <textarea class="account-input" id="profile-address-input"
+                                      name="address" maxlength="1000"
+                                      autocomplete="street-address" rows="3"
+                                      placeholder="Enter your delivery or home address"></textarea>
+                        </div>
+
+                        <div class="account-detail">
+                            <label class="account-detail-label" for="profile-email">Email Address</label>
+                            <input class="account-input account-input-readonly"
+                                   id="profile-email" type="email" readonly
+                                   aria-describedby="email-help">
+                            <small id="email-help" class="account-help">
+                                Your email is linked to your sign-in account.
+                            </small>
+                        </div>
+
+                        <div class="account-detail">
+                            <span class="account-detail-label">Account Type</span>
+                            <strong id="profile-role">Guest</strong>
+                        </div>
+
+                        <div class="account-form-actions">
+                            <button class="account-cancel-button" type="button"
+                                    id="cancel-profile-button">Cancel</button>
+                            <button class="account-save-button" type="submit"
+                                    id="save-profile-button">Save Changes</button>
+                        </div>
+                    </form>
+                </article>
+
+                <article class="account-card">
+                    <div class="account-card-heading">
+                        <div>
+                            <h2>My Orders</h2>
+                            <p>Review your orders and their status.</p>
+                        </div>
+                        <span class="account-card-icon blue">☷</span>
+                    </div>
+                    <p class="account-card-description">
+                        Visit your order history to check your orders and follow their progress.
+                    </p>
+                    <a class="account-action-link" href="order.html">
+                        View My Orders <span>→</span>
+                    </a>
+                </article>
+
+                <article class="account-card">
+                    <div class="account-card-heading">
+                        <div>
+                            <h2>My Bills</h2>
+                            <p>View invoices and payment information.</p>
+                        </div>
+                        <span class="account-card-icon green">▤</span>
+                    </div>
+                    <p class="account-card-description">
+                        Check your bills and payment status. The restaurant administrator manages payment updates.
+                    </p>
+                    <a class="account-action-link" href="my-bill.html">
+                        View My Bills <span>→</span>
+                    </a>
+                </article>
+
+                <article class="account-card">
+                    <div class="account-card-heading">
+                        <div>
+                            <h2>Account Security</h2>
+                            <p>Protect your account.</p>
+                        </div>
+                        <span class="account-card-icon purple">🔒</span>
+                    </div>
+                    <p class="account-card-description">
+                        Sign out when you have finished using your account. You can return by signing in again.
+                    </p>
+                    <button class="account-signout-button" id="signout-button" type="button">
+                        Sign Out
+                    </button>
+                </article>
+            </section>
+
+            <footer class="guest-page-footer">
+                Mad Munch Guest Portal · Your dining experience starts here.
+            </footer>
+        </section>
+    </main>
+</div>
+
+<style>
+.account-welcome {
+    display:flex; align-items:center; gap:20px; padding:27px 30px;
+    margin-bottom:22px; border-radius:13px;
+    background:linear-gradient(115deg,#202A32,#384953); color:#fff;
+}
+.account-avatar {
+    display:grid; place-items:center; flex:0 0 62px; width:62px; height:62px;
+    border-radius:15px; background:#E88A46; color:#fff; font-size:29px;
+}
+.account-eyebrow { color:#F6B47F; font-size:10px; font-weight:800; letter-spacing:1.5px; }
+.account-welcome h2 { margin:7px 0; color:#fff; font-size:24px; overflow-wrap:anywhere; }
+.account-welcome p { margin:0; color:#D2D9DE; font-size:12px; line-height:1.7; }
+.account-message { display:none; margin-bottom:18px; padding:12px 15px; border-radius:8px; font-size:12px; line-height:1.6; }
+.account-message.visible { display:block; background:#FFF8F2; border:1px solid #F1D7C2; color:#87532F; }
+.account-message.error { background:#FDEDEC; border-color:#F4CDCA; color:#9C3330; }
+.account-message.success { display:block; border:1px solid #CDEBDD; background:#F0FAF5; color:#23865F; }
+.account-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.account-card { min-width:0; padding:22px; border:1px solid #E8EBEF; border-radius:12px; background:#fff; box-shadow:0 2px 8px rgba(32,42,50,.04); }
+.account-card-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding-bottom:17px; border-bottom:1px solid #F0F2F4; }
+.account-card-heading h2 { margin:0; color:#202A32; font-size:15px; font-weight:800; }
+.account-card-heading p { margin:6px 0 0; color:#89939C; font-size:11px; line-height:1.6; }
+.account-card-icon { display:grid; place-items:center; flex:0 0 39px; width:39px; height:39px; border-radius:10px; background:#FFF0E4; color:#C66B2C; font-size:19px; }
+.account-card-icon.blue { background:#EAF0FD; color:#426AC1; }
+.account-card-icon.green { background:#E7F6EF; color:#249B70; }
+.account-card-icon.purple { background:#F1EBFC; color:#8761C5; }
+.account-detail { display:grid; gap:7px; padding:15px 0; border-bottom:1px solid #F0F2F4; }
+.account-detail:last-child { border-bottom:0; }
+.account-detail-label { color:#89939C; font-size:11px; }
+.account-detail strong { color:#26323A; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
+.account-card-description { min-height:58px; margin:17px 0; color:#74808A; font-size:12px; line-height:1.8; }
+.account-action-link { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:40px; padding:10px 13px; border:1px solid #F1D7C2; border-radius:8px; background:#FFF9F4; color:#BD682D; font-size:12px; font-weight:700; text-decoration:none; }
+.account-action-link:hover { background:#FFF0E4; }
+.account-signout-button { width:100%; min-height:40px; padding:10px 13px; border:1px solid #F4CDCA; border-radius:8px; background:#FDEDEC; color:#B8413D; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.account-signout-button:hover { background:#FADAD8; }
+.account-input { display:block; width:100%; min-width:0; min-height:42px; padding:10px 12px; border:1px solid #DDE2E6; border-radius:8px; background:#fff; color:#26323A; font:inherit; font-size:12px; outline:none; transition:border-color .18s ease,box-shadow .18s ease; }
+.account-input:focus { border-color:#E88A46; box-shadow:0 0 0 3px #E88A4620; }
+.account-input-readonly { background:#F5F6F8; color:#74808A; cursor:not-allowed; }
+.account-help { color:#89939C; font-size:10px; line-height:1.6; }
+.account-form-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.account-save-button,.account-cancel-button { min-height:40px; padding:10px 15px; border-radius:8px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.account-save-button { border:1px solid #E88A46; background:#E88A46; color:#fff; }
+.account-save-button:hover { background:#D97935; }
+.account-cancel-button { border:1px solid #E0E4E8; background:#fff; color:#26323A; }
+.account-save-button:disabled,.account-cancel-button:disabled { opacity:.6; cursor:not-allowed; }
+@media(max-width:700px) {
+    .account-grid { grid-template-columns:1fr; }
+    .account-card-description { min-height:0; }
+    .account-welcome { align-items:flex-start; padding:22px 18px; }
+    .account-avatar { flex-basis:48px; width:48px; height:48px; font-size:23px; }
+    .account-welcome h2 { font-size:20px; }
+}
+</style>
+
+<script>
+
+"use strict";
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const client = window.db;
+
+    const form = document.getElementById("profile-form");
+    const nameInput = document.getElementById("profile-name-input");
+    const phoneInput = document.getElementById("profile-phone-input");
+    const addressInput = document.getElementById("profile-address-input");
+    const emailInput = document.getElementById("profile-email");
+    const roleLabel = document.getElementById("profile-role");
+    const saveButton = document.getElementById("save-profile-button");
+    const cancelButton = document.getElementById("cancel-profile-button");
+    const signoutButton = document.getElementById("signout-button");
+    const message = document.getElementById("account-message");
+    const welcomeName = document.querySelector("[data-guest-name]");
+
+    let originalName = "";
+    let originalPhone = "";
+    let originalAddress = "";
+    let currentUserId = null;
+    let profileLoaded = false;
+    let isSaving = false;
+
+    function showMessage(text, type = "info") {
+        message.textContent = text;
+        message.className = "account-message visible";
+
+        if (type === "error") {
+            message.classList.add("error");
+        }
+
+        if (type === "success") {
+            message.classList.add("success");
+        }
+    }
+
+    function clearMessage() {
+        message.textContent = "";
+        message.className = "account-message";
+    }
+
+    function setFormDisabled(disabled) {
+        nameInput.disabled = disabled;
+        phoneInput.disabled = disabled;
+        addressInput.disabled = disabled;
+        saveButton.disabled = disabled;
+        cancelButton.disabled = disabled;
+    }
+
+    function setOriginalValues(name, phone, address) {
+        originalName = name || "";
+        originalPhone = phone || "";
+        originalAddress = address || "";
+
+        nameInput.value = originalName;
+        phoneInput.value = originalPhone;
+        addressInput.value = originalAddress;
+    }
+
+    // Log useful error details without causing another error.
+    function showError(error, fallback) {
+        console.error(fallback, {
+            message: error?.message || null,
+            code: error?.code || null,
+            details: error?.details || null,
+            hint: error?.hint || null,
+            status: error?.status || null,
+            error: error
+        });
+
+        const detail =
+            error?.message ||
+            error?.details ||
+            fallback;
+
+        showMessage(detail, "error");
+    }
+
+    // Load the signed-in guest's profile.
+    try {
+        if (!client || !client.auth || !client.from) {
+            throw new Error(
+                "Supabase is unavailable. Check ../js/config.js."
+            );
+        }
+
+        const { data: sessionData, error: sessionError } =
+            await client.auth.getSession();
+
+        if (sessionError) {
+            throw sessionError;
+        }
+
+        const user = sessionData.session?.user;
+
+        if (!user) {
+            window.location.replace("../login.html");
+            return;
+        }
+
+        currentUserId = user.id;
+
+        const { data: profile, error: profileError } = await client
+            .from("profiles")
+            .select("id, full_name, phone, address, role")
+            .eq("id", currentUserId)
+            .maybeSingle();
+
+        if (profileError) {
+            throw profileError;
+        }
+
+        if (!profile) {
+            throw new Error(
+                "No profile was found for this account in the profiles table."
+            );
+        }
+
+        setOriginalValues(
+            profile.full_name,
+            profile.phone,
+            profile.address
+        );
+
+        emailInput.value = user.email || "";
+        roleLabel.textContent = profile.role || "guest";
+
+        if (welcomeName) {
+            welcomeName.textContent =
+                profile.full_name || user.email || "Guest";
+        }
+
+        profileLoaded = true;
+        setFormDisabled(false);
+
+    } catch (error) {
+        showError(error, "Unable to load account profile.");
+        setFormDisabled(true);
+    }
+
+    // Save profile changes.
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (isSaving) return;
+
+        clearMessage();
+
+        if (!client || !currentUserId || !profileLoaded) {
+            showMessage(
+                "Your profile has not loaded correctly. Refresh the page or sign in again.",
+                "error"
+            );
+            return;
+        }
+
+        const fullName = nameInput.value.trim();
+        const phone = phoneInput.value.trim();
+        const address = addressInput.value.trim();
+
+        if (!fullName) {
+            showMessage("Please enter your full name.", "error");
+            nameInput.focus();
+            return;
+        }
+
+        if (
+            fullName.length > 100 ||
+            phone.length > 30 ||
+            address.length > 1000
+        ) {
+            showMessage(
+                "Please check the length of your information.",
+                "error"
+            );
+            return;
+        }
+
+        isSaving = true;
+        setFormDisabled(true);
+        saveButton.textContent = "Saving...";
+
+        try {
+            // Update only the signed-in user's own profile.
+            const { data, error } = await client
+                .from("profiles")
+                .update({
+                    full_name: fullName,
+                    phone: phone || null,
+                    address: address || null
+                })
+                .eq("id", currentUserId)
+                .select("id, full_name, phone, address, role")
+                .maybeSingle();
+
+            if (error) {
+                throw error;
+            }
+
+            if (!data) {
+                throw new Error(
+                    "No profile was updated. Check the profiles UPDATE policy and confirm that the profile ID matches your signed-in user ID."
+                );
+            }
+
+            setOriginalValues(
+                data.full_name,
+                data.phone,
+                data.address
+            );
+
+            if (welcomeName) {
+                welcomeName.textContent =
+                    data.full_name || emailInput.value || "Guest";
+            }
+
+            // Check whether a linked customer row exists.
+            // This query does not create or modify customer records.
+            const { data: customer, error: customerError } = await client
+                .from("customers")
+                .select("id, user_id, full_name, phone, address")
+                .eq("user_id", currentUserId)
+                .maybeSingle();
+
+            if (customerError) {
+                console.warn(
+                    "Customer sync check failed:",
+                    customerError
+                );
+
+                showMessage(
+                    "Your profile was saved, but the Admin Customers record could not be checked. See the browser Console for the customer query error.",
+                    "error"
+                );
+
+            } else if (!customer) {
+                showMessage(
+                    "Your profile was saved, but no linked customer record was found. The Admin Customers page uses the customers table, so a database link or sync is still needed.",
+                    "error"
+                );
+
+            } else {
+                const synced =
+                    (customer.full_name || "") === (data.full_name || "") &&
+                    (customer.phone || "") === (data.phone || "") &&
+                    (customer.address || "") === (data.address || "");
+
+                if (synced) {
+                    showMessage(
+                        "Your profile was saved, and the linked customer details match.",
+                        "success"
+                    );
+                } else {
+                    showMessage(
+                        "Your profile was saved, but the linked customer details have not synchronized. A database sync may be needed.",
+                        "error"
+                    );
+                }
+            }
+
+        } catch (error) {
+            showError(error, "Profile update failed.");
+
+        } finally {
+            isSaving = false;
+            saveButton.textContent = "Save Changes";
+            setFormDisabled(!profileLoaded);
+        }
+    });
+
+    // Restore the last saved values.
+    cancelButton.addEventListener("click", () => {
+        if (!profileLoaded || isSaving) return;
+
+        setOriginalValues(
+            originalName,
+            originalPhone,
+            originalAddress
+        );
+
+        clearMessage();
+    });
+
+    // Sign out.
+    if (signoutButton) {
+        signoutButton.addEventListener("click", async () => {
+            signoutButton.disabled = true;
+            signoutButton.textContent = "Signing out...";
+
+            try {
+                if (!client) {
+                    throw new Error("Supabase client is unavailable.");
+                }
+
+                const { error } = await client.auth.signOut();
+
+                if (error) {
+                    throw error;
+                }
+
+                window.location.replace("../login.html");
+
+            } catch (error) {
+                showError(error, "Sign out failed.");
+                signoutButton.disabled = false;
+                signoutButton.textContent = "Sign Out";
+            }
+        });
+    }
+});
+
+</script>
+<script src="../js/branding.js"></script>
+
+<script src="../js/mad-munch-ai.js" defer></script>
+</body>
+</html>

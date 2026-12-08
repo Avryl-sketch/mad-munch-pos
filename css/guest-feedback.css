@@ -1,0 +1,525 @@
+
+/* ==========================================
+   RestoPOS — Guest Feedback
+   Matches the Guest Menu layout and theme
+========================================== */
+
+.guest-feedback-content {
+    min-width: 0;
+}
+
+/* Introduction */
+.feedback-intro {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 27px;
+    padding: 25px;
+    border: 1px solid #F4DDCB;
+    border-radius: 12px;
+    background: linear-gradient(120deg, #FFF8F2, #FFFFFF);
+}
+
+.feedback-intro-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    background: #FFF0E3;
+    font-size: 27px;
+}
+
+.feedback-eyebrow {
+    display: inline-block;
+    margin-bottom: 5px;
+    color: #C96F30;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.feedback-intro h2 {
+    margin: 0;
+    color: #202A32;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+.feedback-intro p {
+    max-width: 620px;
+    margin: 7px 0 0;
+    color: #89939C;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Main two-column layout */
+.feedback-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(250px, 0.85fr);
+    align-items: start;
+    gap: 22px;
+}
+
+.feedback-form-card,
+.feedback-info-card,
+.feedback-tip-card {
+    border: 1px solid #E6E9ED;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: 0 3px 14px rgba(32, 42, 50, 0.045);
+}
+
+.feedback-form-card {
+    min-width: 0;
+    padding: 26px;
+}
+
+.feedback-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #EDF0F2;
+}
+
+.feedback-card-heading h2 {
+    margin: 0;
+    color: #202A32;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.feedback-card-heading p {
+    margin: 6px 0 0;
+    color: #89939C;
+    font-size: 11px;
+}
+
+.feedback-heading-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: #FFF0E3;
+    color: #C96F30;
+    font-size: 21px;
+}
+
+/* Feedback fields */
+.feedback-field {
+    margin-bottom: 24px;
+}
+
+.feedback-field > label {
+    display: block;
+    margin-bottom: 8px;
+    color: #26323A;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.feedback-field > label > span:first-child {
+    color: #D96F36;
+}
+
+.feedback-field .optional-label {
+    color: #89939C;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.feedback-field-hint {
+    margin: 0 0 12px;
+    color: #89939C;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.feedback-field select,
+.feedback-field textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    border: 1px solid #E2E6EA;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #26323A;
+    font-family: inherit;
+    font-size: 12px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.feedback-field select {
+    min-height: 43px;
+    padding: 10px 12px;
+}
+
+.feedback-field textarea {
+    min-height: 145px;
+    padding: 12px;
+    line-height: 1.65;
+    resize: vertical;
+}
+
+.feedback-field select:focus,
+.feedback-field textarea:focus {
+    outline: none;
+    border-color: #E88A46;
+    box-shadow: 0 0 0 3px rgba(232, 138, 70, 0.12);
+}
+
+.feedback-field textarea::placeholder {
+    color: #A0A8AF;
+}
+
+.feedback-field small {
+    display: block;
+    margin-top: 8px;
+    color: #89939C;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* Star rating */
+.feedback-stars {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.feedback-star {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    padding: 0;
+    border: 1px solid #E8E9EB;
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: #D7DCE0;
+    cursor: pointer;
+    font-size: 27px;
+    line-height: 1;
+    transition: color 0.16s ease, background 0.16s ease,
+                border-color 0.16s ease, transform 0.16s ease;
+}
+
+.feedback-star:hover {
+    border-color: #F0B66E;
+    color: #E8A23A;
+    transform: translateY(-1px);
+}
+
+.feedback-star.selected {
+    border-color: #F0B66E;
+    background: #FFF8EA;
+    color: #E8A23A;
+}
+
+.feedback-star:focus-visible {
+    outline: 2px solid #E88A46;
+    outline-offset: 3px;
+}
+
+.rating-description {
+    min-height: 18px;
+    margin-top: 10px;
+    color: #B96328;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Character count */
+.feedback-character-count {
+    margin-top: 7px;
+    color: #89939C;
+    font-size: 10px;
+    text-align: right;
+}
+
+/* Privacy note */
+.feedback-privacy-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 3px 0 22px;
+    padding: 12px;
+    border: 1px solid #E6EDF2;
+    border-radius: 8px;
+    background: #F8FAFC;
+}
+
+.feedback-privacy-note > span {
+    flex-shrink: 0;
+    font-size: 15px;
+}
+
+.feedback-privacy-note p {
+    margin: 0;
+    color: #78838C;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+/* Submit button */
+.guest-feedback-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 1px solid #E88A46;
+    border-radius: 8px;
+    background: #E88A46;
+    color: #FFFFFF;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.guest-feedback-submit:hover {
+    transform: translateY(-1px);
+    background: #D77937;
+}
+
+.guest-feedback-submit:disabled {
+    cursor: wait;
+    opacity: 0.65;
+    transform: none;
+}
+
+/* Success and error messages */
+.guest-feedback-message {
+    margin-bottom: 22px;
+    padding: 13px 15px;
+    border: 1px solid #E2E6EA;
+    border-radius: 8px;
+    background: #F8FAFC;
+    color: #56616A;
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.guest-feedback-message[hidden] {
+    display: none;
+}
+
+.guest-feedback-message.success {
+    border-color: #CBE9D8;
+    background: #F1FBF5;
+    color: #24784C;
+}
+
+.guest-feedback-message.error {
+    border-color: #F2CCCC;
+    background: #FFF5F5;
+    color: #B42332;
+}
+
+/* Side information cards */
+.feedback-side-column {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    min-width: 0;
+}
+
+.feedback-info-card {
+    padding: 22px;
+}
+
+.feedback-info-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: #FFF5DE;
+    font-size: 22px;
+}
+
+.feedback-info-card h3,
+.feedback-tip-card h3 {
+    margin: 0;
+    color: #202A32;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.feedback-info-card > p,
+.feedback-tip-card p {
+    margin: 8px 0 0;
+    color: #89939C;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.feedback-rating-guide {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin-top: 23px;
+    padding-top: 19px;
+    border-top: 1px solid #EDF0F2;
+}
+
+.feedback-rating-guide > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.guide-stars {
+    color: #E8A23A;
+    font-size: 12px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.feedback-rating-guide > div > span:last-child {
+    color: #78838C;
+    font-size: 10px;
+    text-align: right;
+}
+
+.feedback-tip-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 19px;
+    border-color: #F3E1C6;
+    background: #FFFAF2;
+}
+
+.feedback-tip-icon {
+    flex-shrink: 0;
+    font-size: 20px;
+}
+
+.feedback-tip-card h3 {
+    font-size: 13px;
+}
+
+.feedback-tip-card p {
+    font-size: 10px;
+}
+
+.feedback-back-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid #E6E9ED;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #56616A;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.feedback-back-link:hover {
+    border-color: #E88A46;
+    color: #C96F30;
+}
+
+/* Footer spacing */
+.guest-feedback-content .guest-page-footer {
+    margin-top: 35px;
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+    .feedback-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feedback-side-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+
+    .feedback-back-link {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .feedback-intro {
+        align-items: flex-start;
+        gap: 13px;
+        padding: 18px;
+    }
+
+    .feedback-intro-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 11px;
+        font-size: 22px;
+    }
+
+    .feedback-intro h2 {
+        font-size: 18px;
+    }
+
+    .feedback-intro p {
+        font-size: 11px;
+    }
+
+    .feedback-form-card {
+        padding: 18px;
+    }
+
+    .feedback-card-heading h2 {
+        font-size: 16px;
+    }
+
+    .feedback-stars {
+        gap: 6px;
+    }
+
+    .feedback-star {
+        width: 39px;
+        height: 39px;
+        font-size: 24px;
+    }
+
+    .feedback-side-column {
+        display: flex;
+    }
+
+    .feedback-info-card,
+    .feedback-tip-card {
+        padding: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feedback-star,
+    .guest-feedback-submit,
+    .feedback-back-link,
+    .feedback-field select,
+    .feedback-field textarea {
+        transition: none;
+    }
+}

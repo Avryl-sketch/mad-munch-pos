@@ -1,0 +1,822 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mad Munch | My Bill</title>
+
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/guest.css">
+    <link rel="stylesheet" href="../css/guestbill.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js" defer></script>
+    <script src="../js/guest-auth.js" defer></script>
+    <link rel="stylesheet" href="../css/mad-munch-ai.css">
+</head>
+
+<body>
+<div class="app guest-app">
+
+    <aside class="sidebar">
+<a class="brand" href="home.html">
+    <div class="brand-icon">
+        <img src="../assets/mad-munch-logo.jpg" alt="Mad Munch logo">
+    </div>
+
+    <div class="brand-text">
+        <h2>MAD MUNCH</h2>
+        <p>Restaurant Management</p>
+    </div>
+</a>
+
+        <p class="section-label">SWITCH PORTAL</p>
+        <div class="portal-switch">
+            <a class="portal-btn" href="../login.html?portal=admin">🖥️ Admin</a>
+            <a class="portal-btn active" href="home.html">👤 Guest</a>
+        </div>
+
+        <p class="section-label">GUEST NAVIGATION</p>
+        <nav class="navigation" aria-label="Guest navigation">
+            <a class="nav-link" href="home.html">
+                <span class="nav-icon">⌂</span>
+                <span class="nav-text">Home</span>
+            </a>
+            <a class="nav-link" href="menu.html">
+                <span class="nav-icon">🍽</span>
+                <span class="nav-text">Food Menu</span>
+            </a>
+            <a class="nav-link" href="cart.html">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-text">My Cart</span>
+                <span class="guest-cart-count" id="sidebar-cart-count">0</span>
+            </a>
+            <a class="nav-link" href="order.html">
+                <span class="nav-icon">☷</span>
+                <span class="nav-text">My Orders</span>
+            </a>
+            <a class="nav-link active" href="my-bill.html" aria-current="page">
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">My Bill</span>
+            </a>
+            <a class="nav-link" href="feedback.html">
+                <span class="nav-icon">✉</span>
+                <span class="nav-text">Feedback</span>
+            </a>
+            <a class="nav-link" href="account.html">
+                <span class="nav-icon">♙</span>
+                <span class="nav-text">My Account</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div>● Guest Portal</div>
+            <div>Restaurant Management</div>
+            <div>RestoPOS v1.0</div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">My Bill</h1>
+                <p class="page-subtitle">View your bills, balances, and payment records.</p>
+            </div>
+
+            <div class="guest-topbar-actions">
+                <a class="guest-cart-button" href="cart.html">
+                    <span>🛒</span>
+                    <span>My Cart</span>
+                    <span class="guest-cart-count" id="topbar-cart-count">0</span>
+                </a>
+                <a class="guest-account-button" href="account.html" aria-label="My Account">♙</a>
+            </div>
+        </header>
+
+        <section class="content guest-content guest-bill-content">
+
+            <div class="bill-welcome">
+                <div class="bill-welcome-copy">
+                    <span class="bill-eyebrow">YOUR ACCOUNT</span>
+                    <h2>Billing &amp; Payments</h2>
+                    <p>Keep track of your order charges, payment status, and remaining balances in one place.</p>
+                </div>
+                <div class="bill-welcome-icon" aria-hidden="true">🧾</div>
+            </div>
+
+            <div class="bill-summary-grid">
+                <article class="bill-summary-card">
+                    <div class="bill-summary-icon billed-icon">▤</div>
+                    <div class="bill-summary-copy">
+                        <span>Total Billed</span>
+                        <strong id="total-billed">₱0.00</strong>
+                        <small>All your orders</small>
+                    </div>
+                </article>
+
+                <article class="bill-summary-card">
+                    <div class="bill-summary-icon paid-icon">✓</div>
+                    <div class="bill-summary-copy">
+                        <span>Total Paid</span>
+                        <strong id="total-paid">₱0.00</strong>
+                        <small>Recorded payments</small>
+                    </div>
+                </article>
+
+                <article class="bill-summary-card">
+                    <div class="bill-summary-icon balance-icon">₱</div>
+                    <div class="bill-summary-copy">
+                        <span>Outstanding Balance</span>
+                        <strong id="total-outstanding">₱0.00</strong>
+                        <small>Remaining amount</small>
+                    </div>
+                </article>
+            </div>
+
+            <section class="bill-panel">
+                <div class="bill-panel-heading">
+                    <div>
+                        <h2>Your Bills</h2>
+                        <p>Search your orders and open a bill to see its details.</p>
+                    </div>
+                    <button type="button" class="bill-refresh-button" id="refresh-bills">↻ Refresh</button>
+                </div>
+
+                <div class="bill-toolbar">
+                    <label class="bill-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input type="search" id="bill-search"
+                               placeholder="Search order number or order type..."
+                               aria-label="Search bills">
+                    </label>
+
+                    <label class="bill-filter">
+                        <span class="visually-hidden">Filter bills by payment status</span>
+                        <select id="bill-filter">
+                            <option value="all">All Bills</option>
+                            <option value="unpaid">Unpaid / Balance Due</option>
+                            <option value="paid">Fully Paid</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div id="bill-message" class="bill-message" role="status" aria-live="polite">
+                    Loading your bills...
+                </div>
+
+                <div class="bill-table-wrap">
+                    <table class="bill-table">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Date</th>
+                                <th>Order Type</th>
+                                <th>Total</th>
+                                <th>Paid</th>
+                                <th>Balance</th>
+                                <th>Payment Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bill-table-body">
+                            <tr>
+                                <td colspan="8" class="bill-empty-cell">Loading bills...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bill-mobile-list" id="bill-mobile-list"></div>
+            </section>
+
+            <section class="bill-panel bill-details-panel" id="bill-details-panel" hidden>
+                <div class="bill-panel-heading bill-detail-heading">
+                    <div>
+                        <span class="bill-eyebrow">INVOICE DETAILS</span>
+                        <h2 id="detail-order-number">Order Details</h2>
+                        <p id="detail-order-date">Order information</p>
+                    </div>
+                    <button type="button" class="bill-close-button" id="close-bill-details"
+                            aria-label="Close bill details">✕</button>
+                </div>
+
+                <div id="invoice-notice" class="bill-message" role="status" hidden></div>
+
+                <div class="bill-detail-meta">
+                    <div>
+                        <span>Order Type</span>
+                        <strong id="detail-order-type">—</strong>
+                    </div>
+                    <div>
+                        <span>Order Status</span>
+                        <strong id="detail-order-status">—</strong>
+                    </div>
+                    <div>
+                        <span>Payment Status</span>
+                        <strong id="detail-payment-status">—</strong>
+                    </div>
+                    <div>
+                        <span>Payment Method</span>
+                        <strong id="detail-payment-method">—</strong>
+                    </div>
+                </div>
+
+                <!-- Invoice email status -->
+                <div class="bill-panel" style="margin-top: 18px; padding: 18px;">
+                    <h3 style="margin: 0 0 8px;">Invoice Email</h3>
+                    <div id="invoice-email-status" class="bill-message info" role="status" aria-live="polite">
+                        Select a bill to view its invoice email status.
+                    </div>
+                    <p style="margin: 8px 0 0; font-size: 13px; color: #687581;">
+                        Once your order is fully paid, the restaurant will send your invoice to your registered email address.
+                    </p>
+                </div>
+
+                <div class="bill-table-wrap bill-items-wrap">
+                    <table class="bill-table bill-items-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th class="numeric-cell">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bill-items-body">
+                            <tr>
+                                <td colspan="4" class="bill-empty-cell">No items available.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bill-totals">
+                    <div><span>Subtotal</span><strong id="detail-subtotal">₱0.00</strong></div>
+                    <div><span>Tax (12%)</span><strong id="detail-tax">₱0.00</strong></div>
+                    <div><span>Total</span><strong id="detail-total">₱0.00</strong></div>
+                    <div><span>Amount Paid</span><strong id="detail-paid">₱0.00</strong></div>
+                    <div class="bill-balance-row"><span>Balance Due</span><strong id="detail-balance">₱0.00</strong></div>
+                </div>
+            </section>
+
+            <footer class="guest-page-footer">
+                Mad Munch Guest Portal · Your dining experience starts here.
+            </footer>
+        </section>
+    </main>
+</div>
+
+<script>
+(() => {
+    "use strict";
+
+    const TAX_RATE = 0.12;
+    const $ = (id) => document.getElementById(id);
+
+    const money = (value) => "₱" + Number(value || 0).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    const safe = (value) => String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+    let bills = [];
+    let selectedBill = null;
+    let currentUser = null;
+    let paymentsReadable = true;
+    let invoiceLogsReadable = true;
+    let invoiceLogsByOrder = {};
+
+    function setMessage(message, type = "info") {
+        const element = $("bill-message");
+        element.textContent = message;
+        element.className = "bill-message " + type;
+        element.hidden = false;
+    }
+
+    function dateText(value) {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? "—"
+            : date.toLocaleString("en-PH", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+    }
+
+    function normalizeStatus(value) {
+        return String(value || "").trim().toLowerCase();
+    }
+
+    function isSuccessfulPayment(payment) {
+        return normalizeStatus(payment.status) === "paid";
+    }
+
+    function paymentAmount(payment) {
+        return Number(
+            payment.amount ??
+            payment.amount_paid ??
+            payment.total ??
+            0
+        ) || 0;
+    }
+
+    function orderTotal(order) {
+        if (order.total != null) {
+            return Number(order.total) || 0;
+        }
+
+        const subtotal = Number(order.subtotal || 0);
+        return subtotal + Number(order.tax_amount ?? subtotal * TAX_RATE);
+    }
+
+    function getOrderPaid(order, orderPayments) {
+        const total = orderTotal(order);
+
+        const recordedPayments = orderPayments
+            .filter(isSuccessfulPayment)
+            .reduce(
+                (sum, payment) => sum + Math.max(0, paymentAmount(payment)),
+                0
+            );
+
+        return Math.min(total, recordedPayments);
+    }
+
+    function paymentStatus(order, paid) {
+        const total = orderTotal(order);
+
+        if (total > 0 && paid >= total - 0.01) return "Paid";
+        if (paid > 0) return "Partially Paid";
+
+        return "Unpaid";
+    }
+
+    function statusClass(status) {
+        if (status === "Paid") return "paid";
+        if (status === "Partially Paid") return "partial";
+
+        return "unpaid";
+    }
+
+    function orderTypeText(type) {
+        const types = {
+            dine_in: "Dine In",
+            takeout: "Takeout",
+            delivery: "Delivery"
+        };
+
+        return types[normalizeStatus(type)] ||
+            String(type || "—").replaceAll("_", " ");
+    }
+
+    function paymentMethodText(method) {
+        const methods = {
+            gcash: "GCash",
+            maya: "Maya",
+            cash: "Cash",
+            card: "Card",
+            other: "Other"
+        };
+
+        return methods[normalizeStatus(method)] || method || "Not recorded";
+    }
+
+    function orderLabel(order) {
+        return order.order_number ||
+            String(order.id || "").slice(0, 8).toUpperCase();
+    }
+
+    function getInvoiceLog(orderId) {
+        return invoiceLogsByOrder[orderId] || null;
+    }
+
+    function renderInvoiceEmailStatus(bill) {
+        const element = $("invoice-email-status");
+        const log = getInvoiceLog(bill.id);
+
+        element.className = "bill-message info";
+
+        if (!invoiceLogsReadable) {
+            element.textContent =
+                "Your bill is available, but the invoice email status could not be loaded. Please refresh later or contact the restaurant.";
+            element.className = "bill-message warning";
+            return;
+        }
+
+        if (log && normalizeStatus(log.status) === "sent") {
+            element.textContent =
+                "Invoice marked as sent to your registered email" +
+                (log.sent_at ? " on " + dateText(log.sent_at) : "") +
+                ". Please check your inbox and spam folder.";
+            element.className = "bill-message success";
+            return;
+        }
+
+        if (log && normalizeStatus(log.status) === "pending") {
+            element.textContent =
+                "Your invoice email is being processed. Please check again shortly.";
+            element.className = "bill-message info";
+            return;
+        }
+
+        if (log && normalizeStatus(log.status) === "failed") {
+            element.textContent =
+                "The invoice email could not be confirmed. Please contact the restaurant so the team can check and retry if appropriate.";
+            element.className = "bill-message warning";
+            return;
+        }
+
+        if (bill._paymentStatus !== "Paid") {
+            element.textContent =
+                "Your invoice will be sent to your registered email after the restaurant records full payment.";
+            element.className = "bill-message info";
+            return;
+        }
+
+        element.textContent =
+            "Your bill is fully paid, but no invoice email record is available yet. Please refresh later or contact the restaurant.";
+        element.className = "bill-message warning";
+    }
+
+    async function loadBills() {
+        const db = window.db || window.supabaseClient;
+
+        if (!db) {
+            setMessage("Supabase is not available. Check ../js/config.js.", "error");
+            return;
+        }
+
+        $("refresh-bills").disabled = true;
+        setMessage("Loading your bills...");
+
+        try {
+            const { data: authData, error: authError } = await db.auth.getUser();
+
+            if (authError) throw authError;
+
+            currentUser = authData?.user;
+
+            if (!currentUser) {
+                setMessage("Please sign in to view your bills.", "error");
+                $("bill-table-body").innerHTML =
+                    '<tr><td colspan="8" class="bill-empty-cell">Sign in to view your bills.</td></tr>';
+                $("bill-mobile-list").innerHTML = "";
+                return;
+            }
+
+            const { data: orders, error: ordersError } = await db
+                .from("orders")
+                .select("*")
+                .eq("user_id", currentUser.id)
+                .order("created_at", { ascending: false });
+
+            if (ordersError) throw ordersError;
+
+            const orderList = orders || [];
+            const orderIds = orderList.map(order => order.id);
+
+            const itemsByOrder = {};
+            const paymentsByOrder = {};
+            invoiceLogsByOrder = {};
+            paymentsReadable = true;
+            invoiceLogsReadable = true;
+
+            if (orderIds.length) {
+                const { data: items, error: itemsError } = await db
+                    .from("order_items")
+                    .select("*")
+                    .in("order_id", orderIds);
+
+                if (itemsError) {
+                    console.error("Could not load order items:", itemsError);
+                }
+
+                (items || []).forEach(item => {
+                    (itemsByOrder[item.order_id] ||= []).push(item);
+                });
+
+                const { data: payments, error: paymentsError } = await db
+                    .from("payments")
+                    .select("*")
+                    .in("order_id", orderIds);
+
+                if (paymentsError) {
+                    paymentsReadable = false;
+                    console.error("Could not load payment records:", paymentsError);
+                } else {
+                    (payments || []).forEach(payment => {
+                        (paymentsByOrder[payment.order_id] ||= []).push(payment);
+                    });
+                }
+
+                // Read invoice-email logs belonging to this guest's orders.
+                const { data: emailLogs, error: logsError } = await db
+                    .from("invoice_email_logs")
+                    .select("order_id, status, sent_at, created_at, error_message")
+                    .in("order_id", orderIds);
+
+                if (logsError) {
+                    invoiceLogsReadable = false;
+                    console.error("Could not load invoice email logs:", logsError);
+                } else {
+                    // If more than one log exists for an order, use the newest.
+                    (emailLogs || [])
+                        .sort((a, b) =>
+                            new Date(b.created_at || 0) - new Date(a.created_at || 0)
+                        )
+                        .forEach(log => {
+                            if (!invoiceLogsByOrder[log.order_id]) {
+                                invoiceLogsByOrder[log.order_id] = log;
+                            }
+                        });
+                }
+            }
+
+            bills = orderList.map(order => {
+                const orderPayments = paymentsByOrder[order.id] || [];
+                const total = orderTotal(order);
+                const paid = getOrderPaid(order, orderPayments);
+
+                return {
+                    ...order,
+                    _items: itemsByOrder[order.id] || [],
+                    _payments: orderPayments,
+                    _total: total,
+                    _paid: paid,
+                    _balance: Math.max(0, total - paid),
+                    _paymentStatus: paymentStatus(order, paid)
+                };
+            });
+
+            renderSummary();
+            renderBills();
+
+            if (!paymentsReadable) {
+                setMessage(
+                    "Your orders loaded, but payment records could not be read. Payment totals may be incomplete. Check your Supabase payments-table permissions.",
+                    "warning"
+                );
+            } else if (!bills.length) {
+                setMessage("You don't have any bills yet.", "info");
+            } else {
+                setMessage(
+                    `${bills.length} bill${bills.length === 1 ? "" : "s"} loaded successfully.`,
+                    "success"
+                );
+            }
+
+            if (selectedBill) {
+                const refreshed = bills.find(bill => bill.id === selectedBill.id);
+
+                if (refreshed) {
+                    showBillDetails(refreshed);
+                } else {
+                    closeBillDetails();
+                }
+            }
+        } catch (error) {
+            console.error("Load bills error:", error);
+
+            setMessage(
+                error.message || "Unable to load your bills. Please try again.",
+                "error"
+            );
+
+            $("bill-table-body").innerHTML =
+                '<tr><td colspan="8" class="bill-empty-cell">Bills could not be loaded.</td></tr>';
+
+            $("bill-mobile-list").innerHTML = "";
+        } finally {
+            $("refresh-bills").disabled = false;
+        }
+    }
+
+    function renderSummary() {
+        const billed = bills.reduce((sum, bill) => sum + bill._total, 0);
+        const paid = bills.reduce((sum, bill) => sum + bill._paid, 0);
+        const balance = bills.reduce((sum, bill) => sum + bill._balance, 0);
+
+        $("total-billed").textContent = money(billed);
+        $("total-paid").textContent = money(paid);
+        $("total-outstanding").textContent = money(balance);
+    }
+
+    function filteredBills() {
+        const query = $("bill-search").value.trim().toLowerCase();
+        const filter = $("bill-filter").value;
+
+        return bills.filter(bill => {
+            const searchable = [
+                orderLabel(bill),
+                bill.order_type,
+                bill.status,
+                bill._paymentStatus
+            ].join(" ").toLowerCase();
+
+            const matchesQuery = searchable.includes(query);
+
+            const matchesFilter =
+                filter === "all" ||
+                (filter === "paid" && bill._paymentStatus === "Paid") ||
+                (filter === "unpaid" && bill._paymentStatus !== "Paid");
+
+            return matchesQuery && matchesFilter;
+        });
+    }
+
+    function renderBills() {
+        const rows = filteredBills();
+        const body = $("bill-table-body");
+        const mobile = $("bill-mobile-list");
+
+        if (!rows.length) {
+            body.innerHTML =
+                '<tr><td colspan="8" class="bill-empty-cell">No bills match your search or filter.</td></tr>';
+
+            mobile.innerHTML =
+                '<div class="bill-empty-card">No bills match your search or filter.</div>';
+
+            return;
+        }
+
+        body.innerHTML = rows.map(bill => `
+            <tr>
+                <td><strong>${safe(orderLabel(bill))}</strong></td>
+                <td>${safe(dateText(bill.created_at))}</td>
+                <td>${safe(orderTypeText(bill.order_type))}</td>
+                <td>${money(bill._total)}</td>
+                <td>${money(bill._paid)}</td>
+                <td>${money(bill._balance)}</td>
+                <td>
+                    <span class="bill-status ${statusClass(bill._paymentStatus)}">
+                        ${safe(bill._paymentStatus)}
+                    </span>
+                </td>
+                <td>
+                    <button type="button" class="bill-view-button"
+                        data-view-bill="${safe(bill.id)}">View Bill</button>
+                </td>
+            </tr>
+        `).join("");
+
+        mobile.innerHTML = rows.map(bill => `
+            <article class="bill-mobile-card">
+                <div class="bill-mobile-card-top">
+                    <strong>${safe(orderLabel(bill))}</strong>
+                    <span class="bill-status ${statusClass(bill._paymentStatus)}">
+                        ${safe(bill._paymentStatus)}
+                    </span>
+                </div>
+                <p>${safe(dateText(bill.created_at))} · ${safe(orderTypeText(bill.order_type))}</p>
+                <div class="bill-mobile-amounts">
+                    <div><span>Total</span><strong>${money(bill._total)}</strong></div>
+                    <div><span>Paid</span><strong>${money(bill._paid)}</strong></div>
+                    <div><span>Balance</span><strong>${money(bill._balance)}</strong></div>
+                </div>
+                <button type="button" class="bill-view-button"
+                    data-view-bill="${safe(bill.id)}">View Bill</button>
+            </article>
+        `).join("");
+    }
+
+    function showBillDetails(bill) {
+        selectedBill = bill;
+
+        const total = bill._total;
+        const paid = bill._paid;
+        const balance = bill._balance;
+        const items = bill._items || [];
+        const subtotal = Number(bill.subtotal ?? (total / (1 + TAX_RATE))) || 0;
+        const tax = Number(bill.tax_amount ?? (total - subtotal)) || 0;
+
+        $("bill-details-panel").hidden = false;
+        $("detail-order-number").textContent = "Order " + orderLabel(bill);
+        $("detail-order-date").textContent = dateText(bill.created_at);
+        $("detail-order-type").textContent = orderTypeText(bill.order_type);
+        $("detail-order-status").textContent = bill.status || "—";
+        $("detail-payment-status").textContent = bill._paymentStatus;
+
+        const latestPayment = [...(bill._payments || [])]
+            .reverse()
+            .find(isSuccessfulPayment) ||
+            [...(bill._payments || [])].reverse()[0];
+
+        $("detail-payment-method").textContent =
+            paymentMethodText(latestPayment?.payment_method);
+
+        $("bill-items-body").innerHTML = items.length
+            ? items.map(item => {
+                const quantity = Number(item.quantity || 0);
+                const unitPrice = Number(item.unit_price || 0);
+                const lineTotal = Number(item.line_total ?? quantity * unitPrice);
+
+                return `
+                    <tr>
+                        <td><strong>${safe(item.item_name || "Menu item")}</strong></td>
+                        <td>${money(unitPrice)}</td>
+                        <td>${quantity}</td>
+                        <td class="numeric-cell">${money(lineTotal)}</td>
+                    </tr>
+                `;
+            }).join("")
+            : '<tr><td colspan="4" class="bill-empty-cell">No order items were found.</td></tr>';
+
+        $("detail-subtotal").textContent = money(subtotal);
+        $("detail-tax").textContent = money(tax);
+        $("detail-total").textContent = money(total);
+        $("detail-paid").textContent = money(paid);
+        $("detail-balance").textContent = money(balance);
+
+        const notice = $("invoice-notice");
+
+        if (!paymentsReadable) {
+            notice.textContent =
+                "Payment records could not be verified. Confirm the payment status with the restaurant before using this bill as a receipt.";
+            notice.className = "bill-message warning";
+            notice.hidden = false;
+        } else {
+            notice.hidden = true;
+        }
+
+        renderInvoiceEmailStatus(bill);
+
+        $("bill-details-panel").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    function closeBillDetails() {
+        selectedBill = null;
+        $("bill-details-panel").hidden = true;
+    }
+
+    $("bill-search").addEventListener("input", renderBills);
+    $("bill-filter").addEventListener("change", renderBills);
+    $("refresh-bills").addEventListener("click", loadBills);
+    $("close-bill-details").addEventListener("click", closeBillDetails);
+
+    document.addEventListener("click", event => {
+        const button = event.target.closest("[data-view-bill]");
+
+        if (!button) return;
+
+        const bill = bills.find(
+            item => String(item.id) === button.dataset.viewBill
+        );
+
+        if (bill) showBillDetails(bill);
+    });
+
+    function updateCartCount() {
+        let count = 0;
+
+        try {
+            const cart = JSON.parse(localStorage.getItem("restopos_cart") || "[]");
+
+            count = Array.isArray(cart)
+                ? cart.reduce(
+                    (sum, item) => sum + Number(item.quantity || 1),
+                    0
+                )
+                : 0;
+        } catch (_) {
+            // Cart count is optional; a parsing failure should not break bills.
+        }
+
+        document.querySelectorAll(".guest-cart-count").forEach(element => {
+            element.textContent = String(count);
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        updateCartCount();
+        loadBills();
+    });
+
+    if (document.readyState !== "loading") {
+        updateCartCount();
+        loadBills();
+    }
+})();
+</script>
+<script src="../js/branding.js"></script>
+
+<script src="../js/mad-munch-ai.js" defer></script>
+</body>
+</html>

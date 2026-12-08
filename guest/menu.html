@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mad Munch | Food Menu</title>
+
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/guest.css">
+    <link rel="stylesheet" href="../css/guestmenu.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/menu-images.js"></script>
+    <script src="../js/guest-auth.js" defer></script>
+    <link rel="stylesheet" href="../css/mad-munch-ai.css">
+</head>
+
+<body>
+<div class="app guest-app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+<a class="brand" href="home.html">
+    <div class="brand-icon">
+        <img src="../assets/mad-munch-logo.jpg" alt="Mad Munch logo">
+    </div>
+
+    <div class="brand-text">
+        <h2>MAD MUNCH</h2>
+        <p>Restaurant Management</p>
+    </div>
+</a>
+
+        <p class="section-label">SWITCH PORTAL</p>
+
+        <div class="portal-switch">
+            <a class="portal-btn" href="../index.html">🖥️ Admin</a>
+            <a class="portal-btn active" href="home.html">👤 Guest</a>
+        </div>
+
+        <p class="section-label">GUEST NAVIGATION</p>
+
+        <nav class="navigation" aria-label="Guest navigation">
+            <a class="nav-link" href="home.html">
+                <span class="nav-icon">⌂</span>
+                <span class="nav-text">Home</span>
+            </a>
+
+            <a class="nav-link active" href="menu.html" aria-current="page">
+                <span class="nav-icon">🍽</span>
+                <span class="nav-text">Food Menu</span>
+            </a>
+
+            <a class="nav-link" href="cart.html">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-text">My Cart</span>
+                <span class="guest-cart-count" id="sidebar-cart-count">0</span>
+            </a>
+
+            <a class="nav-link" href="order.html">
+                <span class="nav-icon">☷</span>
+                <span class="nav-text">My Orders</span>
+            </a>
+
+            <a class="nav-link" href="my-bill.html">
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">My Bill</span>
+            </a>
+
+            <a class="nav-link" href="feedback.html">
+                <span class="nav-icon">✉</span>
+                <span class="nav-text">Feedback</span>
+            </a>
+
+            <a class="nav-link" href="account.html">
+                <span class="nav-icon">♙</span>
+                <span class="nav-text">My Account</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div>● Guest Portal</div>
+            <div>Restaurant Management</div>
+            <div>RestoPOS v1.0</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Food Menu</h1>
+                <p class="page-subtitle">
+                    Explore our menu and find your favorites.
+                </p>
+            </div>
+
+            <div class="guest-topbar-actions">
+                <a class="guest-cart-button" href="cart.html">
+                    <span>🛒</span>
+                    <span>My Cart</span>
+                    <span class="guest-cart-count" id="topbar-cart-count">0</span>
+                </a>
+
+                <a class="guest-account-button" href="account.html"
+                   aria-label="My Account">♙</a>
+            </div>
+        </header>
+
+        <section class="content guest-content guest-menu-content">
+
+            <!-- PAGE INTRODUCTION -->
+            <section class="menu-page-intro">
+                <div>
+                    <h2>Discover our menu</h2>
+                    <p>
+                        Browse available dishes, choose your favorites,
+                        and add them to your cart.
+                    </p>
+                </div>
+
+                <span class="menu-live-status" id="menu-live-status">
+                    <span class="menu-status-dot"></span>
+                    Connecting to menu
+                </span>
+            </section>
+
+            <!-- SEARCH -->
+            <section class="menu-toolbar">
+                <div class="menu-search">
+                    <span aria-hidden="true">⌕</span>
+                    <input
+                        type="search"
+                        id="menu-search"
+                        placeholder="Search food or description..."
+                        aria-label="Search menu"
+                    >
+                    <button type="button" id="clear-search"
+                            aria-label="Clear search">×</button>
+                </div>
+
+                <label class="menu-sort">
+                    <span>Sort by</span>
+                    <select id="menu-sort">
+                        <option value="bestseller">Bestselling first</option>
+                        <option value="default">Default</option>
+                        <option value="name-asc">Name: A–Z</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                    </select>
+                </label>
+            </section>
+
+            <!-- CATEGORY FILTERS -->
+            <section class="menu-category-section">
+                <div class="menu-section-heading">
+                    <div>
+                        <h2>Food Categories</h2>
+                        <p>Choose a category to narrow your selection.</p>
+                    </div>
+                </div>
+
+                <div class="menu-category-list" id="menu-categories">
+                    <button class="menu-category-btn active"
+                            type="button" data-category="all">
+                        All Items
+                    </button>
+                </div>
+            </section>
+
+            <!-- MENU RESULTS -->
+            <section class="menu-results-section">
+                <div class="menu-results-heading">
+                    <div>
+                        <h2>Our Menu</h2>
+                        <p id="menu-results-description">
+                            Loading available food items...
+                        </p>
+                    </div>
+
+                    <span class="menu-item-count" id="menu-item-count">0 items</span>
+                </div>
+
+                <div class="menu-message" id="menu-message" role="status">
+                    Loading menu from the database...
+                </div>
+
+                <div class="guest-food-grid menu-food-grid"
+                     id="menu-food-grid"></div>
+            </section>
+
+            <!-- BOTTOM BANNER -->
+            <section class="guest-bottom-banner menu-bottom-banner">
+                <div>
+                    <h2>Found something you like?</h2>
+                    <p>Add your favorite dishes to your cart to get started.</p>
+                </div>
+
+                <a class="guest-primary-button" href="cart.html">
+                    View My Cart →
+                </a>
+            </section>
+
+            <footer class="guest-page-footer">
+                Mad Munch Guest Portal · Your dining experience starts here.
+            </footer>
+        </section>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const grid = document.getElementById("menu-food-grid");
+    const message = document.getElementById("menu-message");
+    const searchInput = document.getElementById("menu-search");
+    const clearSearch = document.getElementById("clear-search");
+    const sortSelect = document.getElementById("menu-sort");
+    const categoryContainer = document.getElementById("menu-categories");
+    const countLabel = document.getElementById("menu-item-count");
+    const resultsDescription = document.getElementById("menu-results-description");
+    const liveStatus = document.getElementById("menu-live-status");
+
+    const CART_KEY = "restopos_guest_cart";
+    const TAX_RATE = 0.12;
+
+    let menuItems = [];
+    let selectedCategory = "all";
+    let searchTerm = "";
+
+    function money(value) {
+        return new Intl.NumberFormat("en-PH", {
+            style: "currency",
+            currency: "PHP"
+        }).format(Number(value) || 0);
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function getCart() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function saveCart(cart) {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        updateCartCounts();
+        window.dispatchEvent(new CustomEvent("restopos:cart-updated", {
+            detail: { cart }
+        }));
+    }
+
+    function updateCartCounts() {
+        const cart = getCart();
+        const quantity = cart.reduce(
+            (sum, item) => sum + Math.max(0, Number(item.quantity) || 0),
+            0
+        );
+
+        ["sidebar-cart-count", "topbar-cart-count"].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = quantity;
+        });
+    }
+
+    function getEmoji(item) {
+        const text = `${item.category || ""} ${item.name || ""}`.toLowerCase();
+
+        if (text.includes("burger")) return "🍔";
+        if (text.includes("pizza")) return "🍕";
+        if (text.includes("drink") || text.includes("beverage")) return "🥤";
+        if (text.includes("dessert") || text.includes("cake")) return "🍰";
+        if (text.includes("pasta")) return "🍝";
+        if (text.includes("chicken")) return "🍗";
+        if (text.includes("rice") || text.includes("meal")) return "🍱";
+
+        return "🍽️";
+    }
+
+    function renderCategories() {
+        const categories = [...new Set(
+            menuItems.map(item => String(item.category || "").trim())
+                .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b));
+
+        categoryContainer.innerHTML = `
+            <button class="menu-category-btn ${selectedCategory === "all" ? "active" : ""}"
+                    type="button" data-category="all">All Items</button>
+            ${categories.map(category => `
+                <button class="menu-category-btn ${selectedCategory === category ? "active" : ""}"
+                        type="button" data-category="${escapeHTML(category)}">
+                    ${escapeHTML(category)}
+                </button>
+            `).join("")}
+        `;
+    }
+
+    function addToCart(item) {
+        const cart = getCart();
+        const itemId = String(item.id);
+        const existing = cart.find(cartItem => String(cartItem.id) === itemId);
+
+        if (existing) {
+            existing.quantity = (Number(existing.quantity) || 0) + 1;
+        } else {
+            cart.push({
+                id: item.id,
+                name: item.name,
+                price: Number(item.price),
+                image_url: window.MadMunchImages?.resolve(item) || item.image_url || "",
+                category: item.category || "",
+                quantity: 1
+            });
+        }
+
+        saveCart(cart);
+
+        message.textContent = `${item.name} added to your cart.`;
+        message.classList.add("success");
+
+        window.setTimeout(() => message.classList.remove("success"), 2200);
+    }
+
+    function renderMenu() {
+        const term = searchTerm.toLowerCase();
+
+        let filtered = menuItems.filter(item => {
+            const matchesCategory =
+                selectedCategory === "all" ||
+                String(item.category || "") === selectedCategory;
+
+            const searchableText =
+                `${item.name || ""} ${item.description || ""} ${item.category || ""}`
+                    .toLowerCase();
+
+            return matchesCategory && searchableText.includes(term);
+        });
+
+        switch (sortSelect.value) {
+            case "bestseller":
+                filtered.sort((a, b) => (Number(b.sold_count)||0) - (Number(a.sold_count)||0) || a.name.localeCompare(b.name));
+                break;
+            case "name-asc":
+                filtered.sort((a, b) => a.name.localeCompare(b.name));
+                break;
+            case "price-asc":
+                filtered.sort((a, b) => Number(a.price) - Number(b.price));
+                break;
+            case "price-desc":
+                filtered.sort((a, b) => Number(b.price) - Number(a.price));
+                break;
+        }
+
+        countLabel.textContent =
+            `${filtered.length} item${filtered.length === 1 ? "" : "s"}`;
+
+        resultsDescription.textContent = searchTerm
+            ? `Search results for "${searchTerm}"`
+            : selectedCategory === "all"
+                ? "Browse all available dishes and drinks."
+                : `Showing items in ${selectedCategory}.`;
+
+        if (!filtered.length) {
+            grid.innerHTML = "";
+            message.textContent = menuItems.length
+                ? "No items match your search or selected category."
+                : "No available menu items were found.";
+            message.hidden = false;
+            return;
+        }
+
+        message.hidden = true;
+
+        grid.innerHTML = filtered.map((item, index) => {
+            const photoUrl = window.MadMunchImages?.resolve(item) || item.image_url || "";
+            const image = photoUrl
+                ? `<img src="${escapeHTML(photoUrl)}"
+                        alt="${escapeHTML(item.name)}"
+                        loading="lazy"
+                        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                   <span class="menu-food-fallback" style="display:none">
+                       ${getEmoji(item)}
+                   </span>`
+                : `<span class="menu-food-fallback">${getEmoji(item)}</span>`;
+
+            return `
+                <article class="guest-food-card menu-food-card">
+                    <div class="guest-food-image ${[
+                        "food-orange", "food-yellow", "food-red", "food-blue"
+                    ][index % 4]}">
+                        ${image}
+                    </div>
+
+                    <div class="guest-food-details">
+                        <span class="guest-food-category">
+                            ${escapeHTML(item.category || "MENU")}
+                        </span>
+                        ${Number(item.sold_count) > 0 && sortSelect.value === "bestseller" ? '<span class="menu-recommended-badge">★ BESTSELLER</span>' : ''}
+
+                        <h3>${escapeHTML(item.name)}</h3>
+
+                        <p>${escapeHTML(
+                            item.description || "A delicious choice for you."
+                        )}</p>
+
+                        <div class="guest-food-bottom">
+                            <strong>${money(item.price)}</strong>
+                            <button
+                                type="button"
+                                class="guest-add-button menu-add-button"
+                                data-item-id="${escapeHTML(item.id)}"
+                                aria-label="Add ${escapeHTML(item.name)} to cart"
+                                title="Add to cart"
+                            >+</button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join("");
+    }
+
+    categoryContainer.addEventListener("click", event => {
+        const button = event.target.closest("[data-category]");
+        if (!button) return;
+
+        selectedCategory = button.dataset.category;
+        renderCategories();
+        renderMenu();
+    });
+
+    grid.addEventListener("click", event => {
+        const button = event.target.closest("[data-item-id]");
+        if (!button) return;
+
+        const item = menuItems.find(
+            menuItem => String(menuItem.id) === button.dataset.itemId
+        );
+
+        if (item) addToCart(item);
+    });
+
+    searchInput.addEventListener("input", () => {
+        searchTerm = searchInput.value.trim();
+        renderMenu();
+    });
+
+    clearSearch.addEventListener("click", () => {
+        searchInput.value = "";
+        searchTerm = "";
+        renderMenu();
+        searchInput.focus();
+    });
+
+    sortSelect.addEventListener("change", renderMenu);
+
+    window.addEventListener("storage", event => {
+        if (event.key === CART_KEY) updateCartCounts();
+    });
+
+    async function loadMenu() {
+        if (typeof db === "undefined" || !db) {
+            liveStatus.innerHTML = '<span class="menu-status-dot offline"></span> Database unavailable';
+            message.textContent =
+                "The Supabase client could not be found. Check your js/config.js file.";
+            return;
+        }
+
+        try {
+            const { data, error } = await db
+                .from("menu_items")
+                .select("id, name, description, category, price, image_url, is_available")
+                .eq("is_available", true)
+                .order("name", { ascending: true });
+
+            if (error) throw error;
+
+            menuItems = (data || []).filter(item =>
+                item.id != null &&
+                item.name &&
+                Number.isFinite(Number(item.price))
+            );
+
+            // Bestsellers are calculated from completed orders. If guest RLS
+            // does not permit these reads, the menu still loads alphabetically.
+            try {
+                const { data: soldRows, error: soldError } = await db.rpc("get_guest_menu_bestsellers");
+                if (soldError) throw soldError;
+                const counts = new Map((soldRows || []).map(row => [
+                    String(row.menu_item_id), Number(row.sold_count || 0)
+                ]));
+                menuItems.forEach(item => { item.sold_count = counts.get(String(item.id)) || 0; });
+            } catch (salesError) {
+                console.warn("Bestseller data unavailable; showing menu without sales ranking.", salesError);
+                menuItems.forEach(item => { item.sold_count = 0; });
+            }
+
+            liveStatus.innerHTML =
+                '<span class="menu-status-dot"></span> Live Menu';
+
+            renderCategories();
+            renderMenu();
+
+            if (menuItems.length === 0) {
+                message.hidden = false;
+                message.textContent =
+                    "No available items were found in your menu database.";
+            }
+        } catch (error) {
+            console.error("Guest menu loading error:", error);
+
+            liveStatus.innerHTML =
+                '<span class="menu-status-dot offline"></span> Connection error';
+
+            message.hidden = false;
+            message.textContent =
+                "Unable to load menu items. Check your Supabase connection, table permissions, and browser console.";
+        }
+    }
+
+    updateCartCounts();
+    loadMenu();
+
+    if (db?.channel) {
+        let refreshTimer;
+        db.channel("guest-menu-live")
+            .on("postgres_changes", {event:"*", schema:"public", table:"menu_items"}, () => {
+                clearTimeout(refreshTimer); refreshTimer=setTimeout(loadMenu,500);
+            })
+            .on("postgres_changes", {event:"*", schema:"public", table:"orders"}, () => {
+                clearTimeout(refreshTimer); refreshTimer=setTimeout(loadMenu,700);
+            })
+            .on("postgres_changes", {event:"*", schema:"public", table:"order_items"}, () => {
+                clearTimeout(refreshTimer); refreshTimer=setTimeout(loadMenu,700);
+            }).subscribe();
+    }
+});
+</script>
+<script src="../js/branding.js"></script>
+
+<script src="../js/mad-munch-ai.js" defer></script>
+</body>
+</html>

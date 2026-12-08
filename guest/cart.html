@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mad Munch | My Cart</title>
+
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/guest.css">
+    <link rel="stylesheet" href="../css/guestcart.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/menu-images.js"></script>
+    <script src="../js/guest-auth.js" defer></script>
+    <link rel="stylesheet" href="../css/mad-munch-ai.css">
+</head>
+
+<body>
+<div class="app guest-app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+<a class="brand" href="home.html">
+    <div class="brand-icon">
+        <img src="../assets/mad-munch-logo.jpg" alt="Mad Munch logo">
+    </div>
+
+    <div class="brand-text">
+        <h2>MAD MUNCH</h2>
+        <p>Restaurant Management</p>
+    </div>
+</a>
+
+        <p class="section-label">SWITCH PORTAL</p>
+
+        <div class="portal-switch">
+            <a class="portal-btn" href="../index.html">🖥️ Admin</a>
+            <a class="portal-btn active" href="home.html">👤 Guest</a>
+        </div>
+
+        <p class="section-label">GUEST NAVIGATION</p>
+
+        <nav class="navigation" aria-label="Guest navigation">
+            <a class="nav-link" href="home.html">
+                <span class="nav-icon">⌂</span>
+                <span class="nav-text">Home</span>
+            </a>
+
+            <a class="nav-link" href="menu.html">
+                <span class="nav-icon">🍽</span>
+                <span class="nav-text">Food Menu</span>
+            </a>
+
+            <a class="nav-link active" href="cart.html" aria-current="page">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-text">My Cart</span>
+                <span class="guest-cart-count" id="sidebar-cart-count">0</span>
+            </a>
+
+            <a class="nav-link" href="order.html">
+                <span class="nav-icon">☷</span>
+                <span class="nav-text">My Orders</span>
+            </a>
+
+            <a class="nav-link" href="my-bill.html">
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">My Bill</span>
+            </a>
+
+            <a class="nav-link" href="feedback.html">
+                <span class="nav-icon">✉</span>
+                <span class="nav-text">Feedback</span>
+            </a>
+
+            <a class="nav-link" href="account.html">
+                <span class="nav-icon">♙</span>
+                <span class="nav-text">My Account</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div>● Guest Portal</div>
+            <div>Restaurant Management</div>
+            <div>RestoPOS v1.0</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">My Cart</h1>
+                <p class="page-subtitle">
+                    Review your selected items before checkout.
+                </p>
+            </div>
+
+            <div class="guest-topbar-actions">
+                <a class="guest-cart-button" href="cart.html" aria-current="page">
+                    <span>🛒</span>
+                    <span>My Cart</span>
+                    <span class="guest-cart-count" id="topbar-cart-count">0</span>
+                </a>
+
+                <a class="guest-account-button" href="account.html"
+                   aria-label="My Account">♙</a>
+            </div>
+        </header>
+
+        <section class="content guest-content guest-cart-content">
+
+            <!-- PAGE INTRO -->
+            <section class="cart-page-intro">
+                <div>
+                    <span class="cart-eyebrow">YOUR SELECTION</span>
+                    <h2>Review your order</h2>
+                    <p>
+                        Check your items and quantities before proceeding.
+                    </p>
+                </div>
+
+                <a class="cart-continue-link" href="menu.html">
+                    ← Continue Shopping
+                </a>
+            </section>
+
+            <!-- CART LAYOUT -->
+            <section class="cart-layout">
+
+                <!-- CART ITEMS -->
+                <div class="cart-items-panel">
+                    <div class="cart-panel-heading">
+                        <div>
+                            <h2>Cart Items</h2>
+                            <p id="cart-items-subtitle">Your selected food items</p>
+                        </div>
+
+                        <button type="button" id="clear-cart-btn"
+                                class="cart-clear-button">
+                            Clear Cart
+                        </button>
+                    </div>
+
+                    <div id="cart-message" class="cart-message"
+                         role="status" hidden></div>
+
+                    <div id="cart-items-list" class="cart-items-list"></div>
+
+                    <div id="cart-empty-state" class="cart-empty-state" hidden>
+                        <div class="cart-empty-icon">🛒</div>
+                        <h3>Your cart is empty</h3>
+                        <p>
+                            You haven't added any food items yet.
+                            Explore the menu and choose your favorites.
+                        </p>
+                        <a href="menu.html" class="guest-primary-button">
+                            Browse Food Menu →
+                        </a>
+                    </div>
+
+                    <div class="cart-continue-bottom">
+                        <a href="menu.html">＋ Add more items</a>
+                    </div>
+                </div>
+
+                <!-- ORDER SUMMARY -->
+                <aside class="cart-summary-panel">
+                    <div class="cart-panel-heading">
+                        <div>
+                            <h2>Order Summary</h2>
+                            <p>Summary of your current cart</p>
+                        </div>
+                    </div>
+
+                    <div class="cart-summary-items">
+                        <div class="cart-summary-row">
+                            <span>Items</span>
+                            <strong id="summary-item-count">0</strong>
+                        </div>
+
+                        <div class="cart-summary-row">
+                            <span>Subtotal</span>
+                            <strong id="cart-subtotal">₱0.00</strong>
+                        </div>
+
+                        <div class="cart-summary-row">
+                            <span>Tax (12%)</span>
+                            <strong id="cart-tax">₱0.00</strong>
+                        </div>
+                    </div>
+
+                    <div class="cart-summary-total">
+                        <span>Total</span>
+                        <strong id="cart-total">₱0.00</strong>
+                    </div>
+
+                    <p class="cart-tax-note">
+                        Tax is estimated at 12%. The final order total will
+                        be calculated and validated during checkout.
+                    </p>
+
+                    <button type="button" id="checkout-btn"
+                            class="cart-checkout-button" disabled>
+                        Proceed to Checkout →
+                    </button>
+
+                    <p class="cart-checkout-note" id="checkout-note">
+                        Add an item to your cart to continue.
+                    </p>
+
+                    <div class="cart-secure-note">
+                        <span>✓</span>
+                        <span>Your order will be submitted for confirmation
+                            during checkout.</span>
+                    </div>
+                </aside>
+
+            </section>
+
+            <!-- BOTTOM INFORMATION -->
+            <section class="guest-bottom-banner cart-bottom-banner">
+                <div>
+                    <h2>Need something else?</h2>
+                    <p>Return to our menu to discover more choices.</p>
+                </div>
+
+                <a href="menu.html" class="guest-primary-button">
+                    Explore Menu →
+                </a>
+            </section>
+
+            <footer class="guest-page-footer">
+                Mad Munch Guest Portal · Your dining experience starts here.
+            </footer>
+        </section>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const CART_KEY = "restopos_guest_cart";
+    const TAX_RATE = 0.12;
+
+    const itemsList = document.getElementById("cart-items-list");
+    const emptyState = document.getElementById("cart-empty-state");
+    const message = document.getElementById("cart-message");
+    const clearButton = document.getElementById("clear-cart-btn");
+    const checkoutButton = document.getElementById("checkout-btn");
+    const checkoutNote = document.getElementById("checkout-note");
+
+    let messageTimeout;
+
+    function money(value) {
+        return new Intl.NumberFormat("en-PH", {
+            style: "currency",
+            currency: "PHP"
+        }).format(Number(value) || 0);
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function getCart() {
+        try {
+            const cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+            return Array.isArray(cart) ? cart : [];
+        } catch (error) {
+            console.error("Unable to read guest cart:", error);
+            return [];
+        }
+    }
+
+    function saveCart(cart) {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+
+        updateCartCounts();
+
+        window.dispatchEvent(new CustomEvent("restopos:cart-updated", {
+            detail: { cart }
+        }));
+    }
+
+    function updateCartCounts() {
+        const cart = getCart();
+
+        const count = cart.reduce((sum, item) => {
+            return sum + Math.max(0, Number(item.quantity) || 0);
+        }, 0);
+
+        ["sidebar-cart-count", "topbar-cart-count"].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = count;
+        });
+    }
+
+    function showMessage(text, type = "success") {
+        clearTimeout(messageTimeout);
+
+        message.textContent = text;
+        message.className = `cart-message ${type}`;
+        message.hidden = false;
+
+        messageTimeout = setTimeout(() => {
+            message.hidden = true;
+        }, 3000);
+    }
+
+    function getEmoji(item) {
+        const text = `${item.category || ""} ${item.name || ""}`.toLowerCase();
+
+        if (text.includes("burger")) return "🍔";
+        if (text.includes("pizza")) return "🍕";
+        if (text.includes("drink") || text.includes("beverage")) return "🥤";
+        if (text.includes("dessert") || text.includes("cake")) return "🍰";
+        if (text.includes("pasta")) return "🍝";
+        if (text.includes("chicken")) return "🍗";
+        if (text.includes("rice") || text.includes("meal")) return "🍱";
+
+        return "🍽️";
+    }
+
+    function renderCart() {
+        const cart = getCart().filter(item =>
+            item &&
+            item.id != null &&
+            Number(item.quantity) > 0 &&
+            Number.isFinite(Number(item.price))
+        );
+
+        const itemCount = cart.reduce(
+            (sum, item) => sum + Number(item.quantity), 0
+        );
+
+        const subtotal = cart.reduce(
+            (sum, item) => sum + Number(item.price) * Number(item.quantity), 0
+        );
+
+        const tax = subtotal * TAX_RATE;
+        const total = subtotal + tax;
+
+        document.getElementById("summary-item-count").textContent = itemCount;
+        document.getElementById("cart-subtotal").textContent = money(subtotal);
+        document.getElementById("cart-tax").textContent = money(tax);
+        document.getElementById("cart-total").textContent = money(total);
+
+        document.getElementById("cart-items-subtitle").textContent =
+            `${itemCount} item${itemCount === 1 ? "" : "s"} in your cart`;
+
+        updateCartCounts();
+
+        const isEmpty = cart.length === 0;
+
+        emptyState.hidden = !isEmpty;
+        itemsList.hidden = isEmpty;
+        clearButton.disabled = isEmpty;
+        checkoutButton.disabled = isEmpty;
+
+        checkoutNote.textContent = isEmpty
+            ? "Add an item to your cart to continue."
+            : "Review your items before continuing to checkout.";
+
+        if (isEmpty) {
+            itemsList.innerHTML = "";
+            return;
+        }
+
+        itemsList.innerHTML = cart.map(item => {
+            const quantity = Number(item.quantity);
+            const price = Number(item.price);
+            const imageUrl = window.MadMunchImages?.resolve(item) || item.image_url || "";
+            const image = imageUrl
+                ? `<img src="${escapeHTML(imageUrl)}"
+                        alt="${escapeHTML(item.name)}"
+                        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                   <span class="cart-item-fallback" style="display:none">
+                       ${getEmoji(item)}
+                   </span>`
+                : `<span class="cart-item-fallback">${getEmoji(item)}</span>`;
+
+            return `
+                <article class="cart-item" data-item-id="${escapeHTML(item.id)}">
+                    <div class="cart-item-image">
+                        ${image}
+                    </div>
+
+                    <div class="cart-item-info">
+                        <span class="cart-item-category">
+                            ${escapeHTML(item.category || "MENU")}
+                        </span>
+
+                        <h3>${escapeHTML(item.name)}</h3>
+
+                        <p class="cart-item-unit-price">
+                            ${money(price)} each
+                        </p>
+
+                        <button type="button"
+                                class="cart-remove-button"
+                                data-action="remove"
+                                data-item-id="${escapeHTML(item.id)}">
+                            Remove
+                        </button>
+                    </div>
+
+                    <div class="cart-item-controls">
+                        <div class="cart-quantity-control">
+                            <button type="button"
+                                    data-action="decrease"
+                                    data-item-id="${escapeHTML(item.id)}"
+                                    aria-label="Decrease ${escapeHTML(item.name)} quantity">−</button>
+
+                            <span>${quantity}</span>
+
+                            <button type="button"
+                                    data-action="increase"
+                                    data-item-id="${escapeHTML(item.id)}"
+                                    aria-label="Increase ${escapeHTML(item.name)} quantity">+</button>
+                        </div>
+
+                        <strong class="cart-item-total">
+                            ${money(price * quantity)}
+                        </strong>
+                    </div>
+                </article>
+            `;
+        }).join("");
+    }
+
+    itemsList.addEventListener("click", event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+
+        const itemId = button.dataset.itemId;
+        const action = button.dataset.action;
+        const cart = getCart();
+        const item = cart.find(entry => String(entry.id) === itemId);
+
+        if (!item) return;
+
+        if (action === "increase") {
+            item.quantity = Number(item.quantity) + 1;
+        } else if (action === "decrease") {
+            item.quantity = Number(item.quantity) - 1;
+        } else if (action === "remove") {
+            saveCart(cart.filter(entry => String(entry.id) !== itemId));
+            renderCart();
+            showMessage("Item removed from your cart.");
+            return;
+        }
+
+        const updatedCart = cart.filter(entry => Number(entry.quantity) > 0);
+
+        saveCart(updatedCart);
+        renderCart();
+    });
+
+    clearButton.addEventListener("click", () => {
+        const cart = getCart();
+
+        if (cart.length === 0) return;
+
+        if (!confirm("Are you sure you want to remove all items from your cart?")) {
+            return;
+        }
+
+        saveCart([]);
+        renderCart();
+        showMessage("Your cart has been cleared.");
+    });
+
+    checkoutButton.addEventListener("click", () => {
+        if (getCart().length === 0) return;
+
+        window.location.href = "checkout.html";
+    });
+
+    window.addEventListener("storage", event => {
+        if (event.key === CART_KEY) renderCart();
+    });
+
+    window.addEventListener("restopos:cart-updated", renderCart);
+
+    renderCart();
+});
+</script>
+<script src="../js/branding.js"></script>
+
+<script src="../js/mad-munch-ai.js" defer></script>
+</body>
+</html>

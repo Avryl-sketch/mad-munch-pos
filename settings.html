@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mad Munch | Settings</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js" defer></script>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/layout-consistency.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="css/mad-munch-ai.css">
+</head>
+<body data-protected="admin">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><img src="assets/mad-munch-logo.jpg" alt="Mad Munch logo"></div>
+      <div class="brand-text"><h2>MAD MUNCH</h2><p>Restaurant Management</p></div>
+    </div>
+    <p class="section-label">SWITCH PORTAL</p>
+    <div class="portal-switch">
+      <a class="portal-btn active" data-portal="admin" href="index.html">🖥️ Admin</a>
+      <a class="portal-btn" data-portal="guest" href="guest/home.html">👤 Guest</a>
+    </div>
+    <p class="section-label" id="nav-label">ADMIN NAVIGATION</p>
+    <nav class="navigation" id="navigation"></nav>
+    <div class="sidebar-footer"><div>● POS Interface</div><div>Mad Munch v1.0</div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h1 class="page-title">Settings</h1><p class="page-subtitle">Manage your restaurant information and receipt preferences.</p></div>
+      <div class="topbar-actions"><span class="today-chip">⚙ Restaurant settings</span></div>
+    </header>
+    <section class="content settings-content">
+      <div class="settings-intro"><div><h2>Restaurant configuration</h2><p>These details are saved in Supabase and can be updated by an administrator.</p></div><span class="settings-status" id="settings-status">Connecting…</span></div>
+      <div class="settings-message" id="settings-message" role="status" aria-live="polite"></div>
+      <form id="settings-form" class="settings-grid">
+        <section class="panel settings-panel">
+          <div class="settings-panel-heading"><span>🏪</span><div><h3>Restaurant details</h3><p>Basic information used across the management system.</p></div></div>
+          <label>Restaurant name<input name="restaurant_name" maxlength="120" required placeholder="Mad Munch"></label>
+          <label>Contact number<input name="contact_number" maxlength="40" placeholder="e.g. 09XX XXX XXXX"></label>
+          <label>Contact email<input name="contact_email" type="email" maxlength="254" placeholder="restaurant@example.com"></label>
+          <label>Restaurant address<textarea name="address" rows="3" maxlength="500" placeholder="Complete restaurant address"></textarea></label>
+        </section>
+        <section class="panel settings-panel">
+          <div class="settings-panel-heading"><span>🧾</span><div><h3>Billing and receipt</h3><p>Default tax and the message shown on receipts.</p></div></div>
+          <label>Tax rate (%)<input name="tax_rate" type="number" min="0" max="100" step="0.01" required value="12"></label>
+          <label>Currency<select name="currency"><option value="PHP">PHP – Philippine Peso (₱)</option></select></label>
+          <label>Receipt footer<textarea name="receipt_footer" rows="3" maxlength="500" placeholder="Thank you for dining with us!"></textarea></label>
+        </section>
+        <div class="settings-actions"><button type="submit" class="settings-save" id="save-settings">Save Settings</button><button type="button" class="settings-reset" id="reload-settings">Reload saved settings</button></div>
+      </form>
+      <p class="settings-note">Note: Updating the tax rate here saves the setting. Existing order totals are not recalculated, and the current checkout/POS tax calculation remains at 12% until its business rules are intentionally updated.</p>
+    </section>
+  </main>
+</div>
+<script>
+(() => {
+  const form = document.getElementById("settings-form");
+  const message = document.getElementById("settings-message");
+  const status = document.getElementById("settings-status");
+  const saveButton = document.getElementById("save-settings");
+  const keys = ["restaurant_name","contact_number","contact_email","address","tax_rate","currency","receipt_footer"];
+  const defaults = {restaurant_name:"Mad Munch",contact_number:"",contact_email:"",address:"",tax_rate:"12",currency:"PHP",receipt_footer:"Thank you for dining with us!"};
+  function say(text, type="info") { message.textContent=text; message.className="settings-message "+type; }
+  function apply(values) { keys.forEach(key => { const field=form.elements.namedItem(key); if(field) field.value = values[key] ?? defaults[key]; }); }
+  async function loadSettings() {
+    status.textContent="Loading saved settings…";
+    try {
+      const {data,error}=await db.from("app_settings").select("setting_key, setting_value");
+      if(error) throw error;
+      const values={...defaults};
+      (data||[]).forEach(row => { if(keys.includes(row.setting_key)) values[row.setting_key]=row.setting_value; });
+      apply(values); status.textContent="● Connected to Supabase"; status.classList.add("connected");
+      say("Settings loaded.", "success");
+    } catch(error) {
+      console.error("Settings load failed:",error);
+      status.textContent="Database setup required";
+      say("Could not load settings. Run MAD-MUNCH-PROTOTYPE-MIGRATION.sql in Supabase SQL Editor and check your admin table permissions. "+(error.message||""),"error");
+      apply(defaults);
+    }
+  }
+  form.addEventListener("submit",async event=>{
+    event.preventDefault(); saveButton.disabled=true; saveButton.textContent="Saving…";
+    const values={}; keys.forEach(key=>{ values[key]=String(form.elements.namedItem(key).value ?? "").trim(); });
+    values.tax_rate=Number(values.tax_rate);
+    if(!Number.isFinite(values.tax_rate)||values.tax_rate<0||values.tax_rate>100){say("Enter a tax rate between 0 and 100.","error");saveButton.disabled=false;saveButton.textContent="Save Settings";return;}
+    try {
+      const rows=keys.map(key=>({setting_key:key,setting_value:values[key],updated_at:new Date().toISOString()}));
+      const {error}=await db.from("app_settings").upsert(rows,{onConflict:"setting_key"});
+      if(error) throw error;
+      say("Settings saved successfully.", "success"); status.textContent="● Saved to Supabase";
+    } catch(error) {
+      console.error("Settings save failed:",error);
+      say("Unable to save settings: "+(error.message||"Check the app_settings table and admin policies."),"error");
+    } finally {saveButton.disabled=false;saveButton.textContent="Save Settings";}
+  });
+  document.getElementById("reload-settings").addEventListener("click",loadSettings);
+  db.auth.getSession().then(({error}) => {
+    if (error) throw error;
+    return loadSettings();
+  }).catch(error => {
+    console.error("Could not initialize settings page:", error);
+    status.textContent="Authentication/database unavailable";
+    say(error.message || "Unable to initialize Settings.", "error");
+  });
+})();
+</script>
+<script src="js/sidebar.js"></script>
+<script src="js/branding.js"></script>
+<script src="js/mad-munch-ai.js" defer></script>
+</body></html>

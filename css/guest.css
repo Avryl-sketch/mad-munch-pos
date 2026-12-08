@@ -1,0 +1,1037 @@
+
+/* ==========================================
+   RestoPOS — Shared Guest Portal
+   Matches the existing Admin Portal design
+========================================== */
+
+:root {
+    --guest-navy: #202A32;
+    --guest-navy-deep: #172129;
+    --guest-navy-hover: #303D47;
+    --guest-orange: #E88A46;
+    --guest-orange-hover: #D97935;
+    --guest-bg: #F5F6F8;
+    --guest-white: #FFFFFF;
+    --guest-text: #26323A;
+    --guest-muted: #89939C;
+    --guest-border: #E8EBEF;
+    --guest-radius: 10px;
+}
+
+/* Application layout */
+
+body {
+    min-width: 320px;
+    background: var(--guest-bg);
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--guest-text);
+}
+
+.guest-app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.guest-app > .main {
+    flex: 1;
+    width: calc(100% - 248px);
+    min-width: 0;
+    margin-left: 248px;
+    background: var(--guest-bg);
+}
+
+/* Sidebar */
+
+.guest-app .sidebar {
+    width: 248px;
+    min-width: 248px;
+    padding: 25px 16px 18px;
+    background: var(--guest-navy);
+}
+
+.guest-app .brand {
+    text-decoration: none;
+}
+
+.guest-app .brand-icon {
+    background: var(--guest-orange);
+}
+
+.guest-app .section-label {
+    margin: 0 0 12px;
+    color: #A6B0B9;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+
+.guest-app .portal-switch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    width: 100%;
+    margin: 0 0 24px;
+    padding: 6px;
+    border: 1px solid #3B4852;
+    border-radius: 11px;
+    background: var(--guest-navy-deep);
+}
+
+.guest-app .portal-switch .portal-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 36px;
+    padding: 8px 2px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: #C6CED5;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.guest-app .portal-switch .portal-btn:hover {
+    background: var(--guest-navy-hover);
+    color: #FFFFFF;
+}
+
+.guest-app .portal-switch .portal-btn.active {
+    background: var(--guest-orange);
+    border-color: var(--guest-orange);
+    color: #FFFFFF;
+}
+
+/* Guest navigation */
+
+.guest-app .navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+}
+
+.guest-app .navigation .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #C6CED5;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.guest-app .navigation .nav-link:hover {
+    background: var(--guest-navy-hover);
+    color: #FFFFFF;
+}
+
+.guest-app .navigation .nav-link.active {
+    background: var(--guest-orange);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.guest-app .navigation .nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 21px;
+    width: 21px;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.guest-app .navigation .nav-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.guest-cart-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.16);
+    color: inherit;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.guest-app .sidebar-footer {
+    margin-top: auto;
+    padding: 18px 8px 0;
+    color: #89939C;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+/* Top bar */
+
+.guest-app .topbar {
+    min-height: 83px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 32px;
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--guest-border);
+}
+
+.guest-app .topbar .page-title {
+    margin: 0;
+    color: var(--guest-navy);
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.4;
+}
+
+.guest-app .topbar .page-subtitle {
+    margin: 6px 0 0;
+    color: var(--guest-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.guest-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.guest-cart-button,
+.guest-account-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--guest-border);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--guest-navy);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.guest-cart-button:hover,
+.guest-account-button:hover {
+    border-color: var(--guest-orange);
+}
+
+.guest-account-button {
+    width: 38px;
+    padding: 0;
+    font-size: 19px;
+}
+
+/* Main content */
+
+.guest-app .guest-content {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 28px 32px;
+}
+
+.guest-app h2,
+.guest-app h3,
+.guest-app p {
+    overflow-wrap: anywhere;
+}
+
+/* Welcome banner */
+
+.guest-welcome {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 245px;
+    padding: 32px 38px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(115deg, #202A32 0%, #2D3C46 72%, #384953 100%);
+    color: #FFFFFF;
+}
+
+.guest-welcome-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 560px;
+}
+
+.guest-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #F6B47F;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.guest-welcome h2 {
+    margin: 0 0 12px;
+    color: #FFFFFF;
+    font-size: clamp(25px, 3vw, 35px);
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    line-height: 1.2;
+}
+
+.guest-welcome p {
+    max-width: 470px;
+    margin: 0 0 22px;
+    color: #D2D9DE;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.guest-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 42px;
+    padding: 11px 17px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--guest-orange);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.18s ease;
+}
+
+.guest-primary-button:hover {
+    background: var(--guest-orange-hover);
+}
+
+.guest-welcome-art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 200px;
+    height: 180px;
+}
+
+.guest-art-circle {
+    position: absolute;
+    width: 175px;
+    height: 175px;
+    border: 1px solid rgba(255, 255, 255, 0.17);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.guest-art-emoji {
+    position: relative;
+    z-index: 1;
+    font-size: 94px;
+    filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.2));
+}
+
+.guest-art-small {
+    position: absolute;
+    right: -4px;
+    bottom: 4px;
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    background: rgba(23, 33, 41, 0.8);
+    color: #F6B47F;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* Section headings */
+
+.guest-intro-row {
+    margin-top: 30px;
+}
+
+.guest-section-title {
+    margin: 0;
+    color: var(--guest-navy);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    line-height: 1.4;
+}
+
+.guest-section-subtitle {
+    margin: 5px 0 0;
+    color: var(--guest-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Shortcut cards */
+
+.guest-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.guest-shortcut-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 90px;
+    padding: 17px;
+    border: 1px solid var(--guest-border);
+    border-radius: 11px;
+    background: #FFFFFF;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(32, 42, 50, 0.025);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.guest-shortcut-card:hover {
+    transform: translateY(-2px);
+    border-color: #E8B58F;
+}
+
+.guest-shortcut-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    font-size: 19px;
+}
+
+.guest-shortcut-icon.orange {
+    background: #FFF0E3;
+}
+
+.guest-shortcut-icon.blue {
+    background: #EAF1FF;
+}
+
+.guest-shortcut-icon.green {
+    background: #E6F6EE;
+}
+
+.guest-shortcut-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.guest-shortcut-text strong {
+    color: var(--guest-navy);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.guest-shortcut-text small {
+    color: var(--guest-muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.guest-shortcut-arrow {
+    color: var(--guest-orange);
+    font-size: 19px;
+}
+
+/* Food menu preview */
+
+.guest-menu-section {
+    margin-top: 34px;
+}
+
+.guest-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 17px;
+}
+
+.guest-text-link {
+    flex-shrink: 0;
+    color: #C96F30;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.guest-text-link:hover {
+    text-decoration: underline;
+}
+
+.guest-menu-notice {
+    margin-bottom: 16px;
+    padding: 10px 13px;
+    border: 1px solid #F1D7C2;
+    border-radius: 8px;
+    background: #FFF8F2;
+    color: #87532F;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.guest-food-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.guest-food-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--guest-border);
+    border-radius: 11px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(32, 42, 50, 0.025);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.guest-food-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(32, 42, 50, 0.08);
+}
+
+.guest-food-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 145px;
+    font-size: 63px;
+}
+
+.guest-food-image.food-orange {
+    background: #FFF0E3;
+}
+
+.guest-food-image.food-yellow {
+    background: #FFF6D9;
+}
+
+.guest-food-image.food-red {
+    background: #FCEAE7;
+}
+
+.guest-food-image.food-blue {
+    background: #E8F1FC;
+}
+
+.guest-food-details {
+    padding: 15px;
+}
+
+.guest-food-category {
+    color: #C96F30;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.guest-food-details h3 {
+    margin: 6px 0;
+    color: var(--guest-navy);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.guest-food-details p {
+    min-height: 34px;
+    margin: 0;
+    color: var(--guest-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.guest-food-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #F0F2F4;
+}
+
+.guest-food-bottom strong {
+    color: var(--guest-navy);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.guest-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--guest-orange);
+    color: #FFFFFF;
+    font-size: 21px;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.guest-add-button:hover {
+    background: var(--guest-orange-hover);
+}
+
+/* Bottom banner */
+
+.guest-bottom-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 30px;
+    padding: 22px 25px;
+    border: 1px solid var(--guest-border);
+    border-radius: 11px;
+    background: #FFFFFF;
+}
+
+.guest-bottom-banner h2 {
+    margin: 0;
+    color: var(--guest-navy);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.guest-bottom-banner p {
+    margin: 5px 0 0;
+    color: var(--guest-muted);
+    font-size: 12px;
+}
+
+.guest-page-footer {
+    padding: 24px 0 4px;
+    color: var(--guest-muted);
+    font-size: 10px;
+    text-align: center;
+}
+
+/* Keyboard focus */
+
+.guest-app a:focus-visible {
+    outline: 2px solid var(--guest-orange);
+    outline-offset: 3px;
+}
+
+/* Tablet and compact sidebar */
+
+@media (max-width: 1100px) {
+    .guest-app .sidebar {
+        width: 220px;
+        min-width: 220px;
+    }
+
+    .guest-app > .main {
+        width: calc(100% - 220px);
+        margin-left: 220px;
+    }
+
+    .guest-app .guest-content {
+        padding: 24px 22px;
+    }
+
+    .guest-food-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guest-shortcuts {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 850px) {
+    .guest-app .sidebar {
+        width: 74px;
+        min-width: 74px;
+        padding: 20px 9px;
+    }
+
+    .guest-app > .main {
+        width: calc(100% - 74px);
+        margin-left: 74px;
+    }
+
+    .guest-app .brand {
+        justify-content: center;
+        gap: 0;
+        margin-bottom: 22px;
+    }
+
+    .guest-app .brand-text,
+    .guest-app .brand > div:not(.brand-icon):not(.brand-mark),
+    .guest-app .section-label,
+    .guest-app .portal-switch,
+    .guest-app .sidebar-footer,
+    .guest-app .nav-text,
+    .guest-app .navigation .guest-cart-count {
+        display: none;
+    }
+
+    .guest-app .navigation {
+        gap: 8px;
+    }
+
+    .guest-app .navigation .nav-link {
+        justify-content: center;
+        gap: 0;
+        min-height: 44px;
+        padding: 0;
+    }
+
+    .guest-app .navigation .nav-icon {
+        font-size: 19px;
+    }
+
+    .guest-app .topbar {
+        padding: 16px 20px;
+    }
+
+    .guest-welcome {
+        padding: 28px;
+    }
+
+    .guest-welcome-art {
+        flex-basis: 145px;
+    }
+
+    .guest-art-circle {
+        width: 135px;
+        height: 135px;
+    }
+
+    .guest-art-emoji {
+        font-size: 70px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 560px) {
+    .guest-app .topbar {
+        align-items: flex-start;
+        padding: 15px 14px;
+    }
+
+    .guest-app .topbar .page-title {
+        font-size: 19px;
+    }
+
+    .guest-app .topbar .page-subtitle {
+        max-width: 205px;
+        font-size: 11px;
+    }
+
+    .guest-cart-button {
+        gap: 5px;
+        padding: 7px;
+        font-size: 0;
+    }
+
+    .guest-cart-button > span:first-child {
+        font-size: 16px;
+    }
+
+    .guest-cart-button .guest-cart-count {
+        font-size: 10px;
+    }
+
+    .guest-app .guest-content {
+        padding: 18px 12px;
+    }
+
+    .guest-welcome {
+        min-height: 0;
+        padding: 25px 20px;
+    }
+
+    .guest-welcome h2 {
+        font-size: 25px;
+    }
+
+    .guest-welcome-art {
+        display: none;
+    }
+
+    .guest-shortcut-card {
+        min-height: 78px;
+        padding: 13px;
+    }
+
+    .guest-section-heading {
+        align-items: flex-start;
+    }
+
+    .guest-section-title {
+        font-size: 17px;
+    }
+
+    .guest-text-link {
+        font-size: 10px;
+    }
+
+    .guest-food-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .guest-food-card {
+        display: grid;
+        grid-template-columns: 105px minmax(0, 1fr);
+    }
+
+    .guest-food-image {
+        min-height: 100%;
+        font-size: 43px;
+    }
+
+    .guest-food-details {
+        padding: 12px;
+    }
+
+    .guest-food-details p {
+        min-height: 0;
+    }
+
+    .guest-bottom-banner {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guest-app *,
+    .guest-app *::before,
+    .guest-app *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+/* ==========================================
+   Guest Portal — Admin Dashboard Alignment
+   Add this block at the END of guest.css
+========================================== */
+
+/* Keep the same box sizing and page background */
+.guest-app,
+.guest-app * {
+    box-sizing: border-box;
+}
+
+.guest-app {
+    background: #F5F6F8;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #263238;
+}
+
+/* Match the Admin Dashboard desktop sidebar */
+@media (min-width: 1201px) {
+    .guest-app .sidebar {
+        width: 248px;
+        min-width: 248px;
+        padding: 23px 16px 18px;
+    }
+
+    .guest-app > .main {
+        width: calc(100% - 248px);
+        margin-left: 248px;
+    }
+}
+
+/* Match the Admin Dashboard tablet sidebar breakpoint */
+@media (min-width: 851px) and (max-width: 1200px) {
+    .guest-app .sidebar {
+        width: 220px;
+        min-width: 220px;
+    }
+
+    .guest-app > .main {
+        width: calc(100% - 220px);
+        margin-left: 220px;
+    }
+}
+
+/* Match the Admin Dashboard topbar */
+.guest-app .topbar {
+    min-height: 83px;
+    padding: 18px 32px;
+    gap: 18px;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E8EBEF;
+}
+
+.guest-app .topbar .page-title {
+    margin: 0;
+    color: #202A32;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    line-height: 1.4;
+}
+
+.guest-app .topbar .page-subtitle {
+    margin-top: 6px;
+    color: #89939C;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Match Admin content positioning */
+.guest-app .guest-content {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 28px 32px;
+}
+
+/* Use a consistent heading style */
+.guest-app .guest-section-title {
+    color: #202A32;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+    line-height: 1.4;
+}
+
+.guest-app .guest-section-subtitle {
+    color: #89939C;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+/* Match the Admin Dashboard's card borders and shadows */
+.guest-app .guest-shortcut-card,
+.guest-app .guest-food-card,
+.guest-app .guest-bottom-banner {
+    border: 1px solid #E8EBEF;
+    border-radius: 11px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(32, 42, 50, 0.04);
+}
+
+/* Keep the active Guest navigation color consistent */
+.guest-app .navigation .nav-link.active,
+.guest-app .portal-switch .portal-btn.active,
+.guest-app .guest-primary-button,
+.guest-app .guest-add-button {
+    background-color: #E88A46;
+}
+
+.guest-app .navigation .nav-link.active {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+/* Compact sidebar: align with Admin Dashboard */
+@media (max-width: 850px) {
+    .guest-app .sidebar {
+        width: 74px;
+        min-width: 74px;
+    }
+
+    .guest-app > .main {
+        width: calc(100% - 74px);
+        margin-left: 74px;
+    }
+
+    .guest-app .guest-content {
+        padding: 24px 22px;
+    }
+
+    .guest-app .topbar {
+        padding: 16px 20px;
+    }
+}
+
+/* Small mobile screens */
+@media (max-width: 560px) {
+    .guest-app .guest-content {
+        padding: 18px 12px;
+    }
+
+    .guest-app .topbar {
+        padding: 15px 14px;
+    }
+}
+
+/* Supabase menu images in Guest Home */
+.guest-app .guest-food-image {
+    position: relative;
+    overflow: hidden;
+}
+
+.guest-app .guest-food-image img {
+    display: block;
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+}
+
+.guest-app .guest-food-fallback {
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 145px;
+    font-size: 48px;
+}
+
+@media (max-width: 560px) {
+    .guest-app .guest-food-image img,
+    .guest-app .guest-food-fallback {
+        height: 100%;
+        min-height: 100px;
+    }
+}

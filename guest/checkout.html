@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mad Munch | Checkout</title>
+
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/guest.css">
+    <link rel="stylesheet" href="../css/guestcheckout.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/menu-images.js"></script>
+    <script src="../js/guest-auth.js" defer></script>
+    <link rel="stylesheet" href="../css/mad-munch-ai.css">
+</head>
+
+<body>
+<div class="app guest-app">
+
+    <aside class="sidebar">
+<a class="brand" href="home.html">
+    <div class="brand-icon">
+        <img src="../assets/mad-munch-logo.jpg" alt="Mad Munch logo">
+    </div>
+
+    <div class="brand-text">
+        <h2>MAD MUNCH</h2>
+        <p>Restaurant Management</p>
+    </div>
+</a>
+
+        <p class="section-label">SWITCH PORTAL</p>
+
+        <div class="portal-switch">
+            <a class="portal-btn" href="../index.html">🖥️ Admin</a>
+            <a class="portal-btn active" href="home.html">👤 Guest</a>
+        </div>
+
+        <p class="section-label">GUEST NAVIGATION</p>
+
+        <nav class="navigation" aria-label="Guest navigation">
+            <a class="nav-link" href="home.html">
+                <span class="nav-icon">⌂</span>
+                <span class="nav-text">Home</span>
+            </a>
+
+            <a class="nav-link" href="menu.html">
+                <span class="nav-icon">🍽</span>
+                <span class="nav-text">Food Menu</span>
+            </a>
+
+            <a class="nav-link active" href="cart.html">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-text">My Cart</span>
+                <span class="guest-cart-count" id="sidebar-cart-count">0</span>
+            </a>
+
+            <a class="nav-link" href="order.html">
+                <span class="nav-icon">☷</span>
+                <span class="nav-text">My Orders</span>
+            </a>
+
+            <a class="nav-link" href="my-bill.html">
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">My Bill</span>
+            </a>
+
+            <a class="nav-link" href="feedback.html">
+                <span class="nav-icon">✉</span>
+                <span class="nav-text">Feedback</span>
+            </a>
+
+            <a class="nav-link" href="account.html">
+                <span class="nav-icon">♙</span>
+                <span class="nav-text">My Account</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div>● Guest Portal</div>
+            <div>Restaurant Management</div>
+            <div>RestoPOS v1.0</div>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Checkout</h1>
+                <p class="page-subtitle">
+                    Complete your order details and submit your order.
+                </p>
+            </div>
+
+            <div class="guest-topbar-actions">
+                <a class="guest-cart-button" href="cart.html">
+                    <span>🛒</span>
+                    <span>My Cart</span>
+                    <span class="guest-cart-count" id="topbar-cart-count">0</span>
+                </a>
+
+                <a class="guest-account-button"
+                   href="account.html"
+                   aria-label="My Account">♙</a>
+            </div>
+        </header>
+
+        <section class="content guest-content guest-checkout-content">
+
+            <section class="checkout-page-intro">
+                <div>
+                    <span class="checkout-eyebrow">FINAL STEP</span>
+                    <h2>Complete your order</h2>
+                    <p>Review your selections and provide your order details.</p>
+                </div>
+
+                <a href="cart.html" class="checkout-back-link">
+                    ← Back to Cart
+                </a>
+            </section>
+
+            <div id="checkout-message"
+                 class="checkout-message"
+                 role="status"
+                 aria-live="polite"
+                 hidden></div>
+
+            <section id="checkout-success"
+                     class="checkout-success-panel"
+                     hidden>
+                <div class="checkout-success-icon">✓</div>
+                <h2>Order submitted!</h2>
+                <p>
+                    Supabase confirmed that your order was created.
+                    Keep your order number for reference.
+                    <span id="invoice-email-status" class="invoice-email-status">Requesting your invoice email…</span>
+                </p>
+
+                <div class="checkout-order-number">
+                    <span>Your order number</span>
+                    <strong id="success-order-number">—</strong>
+                </div>
+
+                <div class="checkout-success-actions">
+                    <a href="order.html" class="primary">View My Orders</a>
+                    <a href="menu.html">Continue Browsing</a>
+                </div>
+            </section>
+
+            <form id="checkout-form" class="checkout-layout">
+
+                <div class="checkout-main-column">
+
+                    <section class="checkout-panel">
+                        <div class="checkout-panel-heading">
+                            <div class="checkout-step-number">1</div>
+                            <div>
+                                <h2>Order Type</h2>
+                                <p>Choose how you would like to receive your order.</p>
+                            </div>
+                        </div>
+
+                        <div class="checkout-choice-grid">
+                            <div class="checkout-choice">
+                                <input type="radio"
+                                       id="type-dine-in"
+                                       name="order_type"
+                                       value="dine_in"
+                                       checked>
+                                <label for="type-dine-in">
+                                    <span class="checkout-choice-icon">🪑</span>
+                                    <span class="checkout-choice-title">Dine-in</span>
+                                    <span class="checkout-choice-description">Eat at the restaurant</span>
+                                </label>
+                            </div>
+
+                            <div class="checkout-choice">
+                                <input type="radio"
+                                       id="type-takeout"
+                                       name="order_type"
+                                       value="takeout">
+                                <label for="type-takeout">
+                                    <span class="checkout-choice-icon">🥡</span>
+                                    <span class="checkout-choice-title">Takeout</span>
+                                    <span class="checkout-choice-description">Pick up your order</span>
+                                </label>
+                            </div>
+
+                            <div class="checkout-choice">
+                                <input type="radio"
+                                       id="type-delivery"
+                                       name="order_type"
+                                       value="delivery">
+                                <label for="type-delivery">
+                                    <span class="checkout-choice-icon">🛵</span>
+                                    <span class="checkout-choice-title">Delivery</span>
+                                    <span class="checkout-choice-description">Delivery details in notes</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="table-field" class="checkout-field checkout-conditional-field">
+                            <label for="table-number">Table Number</label>
+                            <input type="number"
+                                   id="table-number"
+                                   min="1"
+                                   max="999"
+                                   step="1"
+                                   placeholder="Enter your table number">
+                        </div>
+
+                        <div id="delivery-field"
+                             class="checkout-field checkout-conditional-field"
+                             hidden>
+                            <label for="delivery-address">Delivery Address</label>
+                            <textarea id="delivery-address"
+                                      placeholder="Enter your complete delivery address"></textarea>
+                        </div>
+                    </section>
+
+                    <section class="checkout-panel">
+                        <div class="checkout-panel-heading">
+                            <div class="checkout-step-number">2</div>
+                            <div>
+                                <h2>Payment Method</h2>
+                                <p>Select your preferred payment method.</p>
+                            </div>
+                        </div>
+
+                        <div class="checkout-payment-list">
+
+                            <div class="checkout-payment-option">
+                                <input type="radio"
+                                       id="payment-cash"
+                                       name="payment_method"
+                                       value="cash"
+                                       checked>
+                                <label for="payment-cash">
+                                    <span class="checkout-payment-icon">💵</span>
+                                    <span>
+                                        <span class="checkout-payment-name">Cash</span>
+                                        <span class="checkout-payment-description">Pay in person</span>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="checkout-payment-option">
+                                <input type="radio"
+                                       id="payment-gcash"
+                                       name="payment_method"
+                                       value="gcash">
+                                <label for="payment-gcash">
+                                    <span class="checkout-payment-icon">📱</span>
+                                    <span>
+                                        <span class="checkout-payment-name">GCash</span>
+                                        <span class="checkout-payment-description">E-wallet</span>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="checkout-payment-option">
+                                <input type="radio"
+                                       id="payment-maya"
+                                       name="payment_method"
+                                       value="maya">
+                                <label for="payment-maya">
+                                    <span class="checkout-payment-icon">📲</span>
+                                    <span>
+                                        <span class="checkout-payment-name">Maya</span>
+                                        <span class="checkout-payment-description">E-wallet</span>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="checkout-payment-option">
+                                <input type="radio"
+                                       id="payment-card"
+                                       name="payment_method"
+                                       value="card">
+                                <label for="payment-card">
+                                    <span class="checkout-payment-icon">💳</span>
+                                    <span>
+                                        <span class="checkout-payment-name">Card</span>
+                                        <span class="checkout-payment-description">Card payment</span>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="checkout-payment-option">
+                                <input type="radio"
+                                       id="payment-other"
+                                       name="payment_method"
+                                       value="other">
+                                <label for="payment-other">
+                                    <span class="checkout-payment-icon">💰</span>
+                                    <span>
+                                        <span class="checkout-payment-name">Other</span>
+                                        <span class="checkout-payment-description">Other arrangement</span>
+                                    </span>
+                                </label>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <section class="checkout-panel">
+                        <div class="checkout-panel-heading">
+                            <div class="checkout-step-number">3</div>
+                            <div>
+                                <h2>Order Notes</h2>
+                                <p>Add special requests or other useful information.</p>
+                            </div>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="order-notes">
+                                Special Instructions
+                                <span class="optional">(Optional)</span>
+                            </label>
+                            <textarea id="order-notes"
+                                      maxlength="1000"
+                                      placeholder="Example: No onions, less ice, or other requests."></textarea>
+                        </div>
+                    </section>
+
+                </div>
+
+                <aside class="checkout-side-column">
+
+                    <section class="checkout-panel">
+                        <div class="checkout-panel-heading">
+                            <div class="checkout-step-number">✓</div>
+                            <div>
+                                <h2>Order Summary</h2>
+                                <p>Review your items before submitting.</p>
+                            </div>
+                        </div>
+
+                        <div id="checkout-order-list" class="checkout-order-list"></div>
+
+                        <div id="checkout-empty-state" class="checkout-empty-state" hidden>
+                            <div class="checkout-empty-icon">🛒</div>
+                            <h3>Your cart is empty</h3>
+                            <p>Add items to your cart before proceeding to checkout.</p>
+                            <a href="menu.html" class="guest-primary-button">
+                                Browse Food Menu →
+                            </a>
+                        </div>
+
+                        <div id="checkout-totals">
+                            <div class="checkout-summary-divider"></div>
+
+                            <div class="checkout-summary-row">
+                                <span>Items</span>
+                                <strong id="checkout-item-count">0</strong>
+                            </div>
+
+                            <div class="checkout-summary-row">
+                                <span>Subtotal</span>
+                                <strong id="checkout-subtotal">₱0.00</strong>
+                            </div>
+
+                            <div class="checkout-summary-row">
+                                <span>Tax (12%)</span>
+                                <strong id="checkout-tax">₱0.00</strong>
+                            </div>
+
+                            <div class="checkout-summary-total">
+                                <span>Estimated Total</span>
+                                <strong id="checkout-total">₱0.00</strong>
+                            </div>
+
+                            <p class="checkout-tax-note">
+                                This is an estimate. The database calculates
+                                the final total when the order is submitted.
+                            </p>
+                        </div>
+
+                        <button type="submit"
+                                id="submit-order-btn"
+                                class="checkout-submit-button"
+                                disabled>
+                            Place Order →
+                        </button>
+
+                        <p id="checkout-submit-note" class="checkout-submit-note">
+                            Your order has not been submitted.
+                        </p>
+
+                        <div class="checkout-security-note">
+                            <span>✓</span>
+                            <span>
+                                Your order is submitted to RestoPOS for
+                                processing. Choosing a payment method does
+                                not itself confirm that payment was received.
+                            </span>
+                        </div>
+                    </section>
+
+                </aside>
+            </form>
+
+            <section class="guest-bottom-banner checkout-bottom-banner">
+                <div>
+                    <h2>Want to add more?</h2>
+                    <p>Return to the food menu to explore more choices.</p>
+                </div>
+                <a href="menu.html" class="guest-primary-button">
+                    Explore Menu →
+                </a>
+            </section>
+
+            <footer class="guest-page-footer">
+                Mad Munch Guest Portal · Your dining experience starts here.
+            </footer>
+
+        </section>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const CART_KEY = "restopos_guest_cart";
+    const TAX_RATE = 0.12;
+
+    const form = document.getElementById("checkout-form");
+    const message = document.getElementById("checkout-message");
+    const successPanel = document.getElementById("checkout-success");
+    const orderList = document.getElementById("checkout-order-list");
+    const emptyState = document.getElementById("checkout-empty-state");
+    const totals = document.getElementById("checkout-totals");
+    const submitButton = document.getElementById("submit-order-btn");
+    const submitNote = document.getElementById("checkout-submit-note");
+    const tableField = document.getElementById("table-field");
+    const deliveryField = document.getElementById("delivery-field");
+    const tableInput = document.getElementById("table-number");
+    const deliveryInput = document.getElementById("delivery-address");
+
+    let submitting = false;
+
+    function money(value) {
+        return new Intl.NumberFormat("en-PH", {
+            style: "currency",
+            currency: "PHP"
+        }).format(Number(value) || 0);
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function getCart() {
+        try {
+            const value = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+
+            if (!Array.isArray(value)) return [];
+
+            return value.filter(item =>
+                item &&
+                item.id != null &&
+                Number.isInteger(Number(item.quantity)) &&
+                Number(item.quantity) > 0 &&
+                Number.isFinite(Number(item.price)) &&
+                Number(item.price) >= 0
+            );
+        } catch (error) {
+            console.error("Unable to read guest cart:", error);
+            return [];
+        }
+    }
+
+    function updateCartCounts() {
+        const count = getCart().reduce(
+            (sum, item) => sum + Number(item.quantity), 0
+        );
+
+        ["sidebar-cart-count", "topbar-cart-count"].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = count;
+        });
+    }
+
+    function showMessage(text, type = "info") {
+        message.textContent = text;
+        message.className = `checkout-message ${type}`;
+        message.hidden = false;
+        message.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function getEmoji(item) {
+        const text = `${item.category || ""} ${item.name || ""}`.toLowerCase();
+
+        if (text.includes("burger")) return "🍔";
+        if (text.includes("pizza")) return "🍕";
+        if (text.includes("drink") || text.includes("beverage")) return "🥤";
+        if (text.includes("dessert") || text.includes("cake")) return "🍰";
+        if (text.includes("pasta")) return "🍝";
+        if (text.includes("chicken")) return "🍗";
+        if (text.includes("rice") || text.includes("meal")) return "🍱";
+
+        return "🍽️";
+    }
+
+    function renderOrderSummary() {
+        const cart = getCart();
+
+        const itemCount = cart.reduce(
+            (sum, item) => sum + Number(item.quantity), 0
+        );
+
+        const subtotal = cart.reduce(
+            (sum, item) => sum + Number(item.price) * Number(item.quantity), 0
+        );
+
+        const tax = subtotal * TAX_RATE;
+        const total = subtotal + tax;
+
+        updateCartCounts();
+
+        document.getElementById("checkout-item-count").textContent = itemCount;
+        document.getElementById("checkout-subtotal").textContent = money(subtotal);
+        document.getElementById("checkout-tax").textContent = money(tax);
+        document.getElementById("checkout-total").textContent = money(total);
+
+        emptyState.hidden = cart.length > 0;
+        orderList.hidden = cart.length === 0;
+        totals.hidden = cart.length === 0;
+        submitButton.disabled = cart.length === 0 || submitting;
+
+        orderList.innerHTML = cart.map(item => {
+            const image = item.image_url
+                ? `<img src="${escapeHTML(item.image_url)}"
+                        alt="${escapeHTML(item.name)}"
+                        onerror="this.style.display='none';this.nextElementSibling.hidden=false;">
+                   <span hidden>${getEmoji(item)}</span>`
+                : getEmoji(item);
+
+            return `
+                <article class="checkout-order-item">
+                    <div class="checkout-order-item-image">${image}</div>
+                    <div class="checkout-order-item-info">
+                        <h3>${escapeHTML(item.name || "Menu Item")}</h3>
+                        <p>${Number(item.quantity)} × ${money(item.price)}</p>
+                    </div>
+                    <strong class="checkout-order-item-total">
+                        ${money(Number(item.price) * Number(item.quantity))}
+                    </strong>
+                </article>
+            `;
+        }).join("");
+
+        submitNote.textContent = cart.length
+            ? "Check your order details before placing your order."
+            : "Add an item to your cart before checkout.";
+    }
+
+    function updateOrderTypeFields() {
+        const orderType = form.querySelector(
+            'input[name="order_type"]:checked'
+        )?.value;
+
+        tableField.hidden = orderType !== "dine_in";
+        deliveryField.hidden = orderType !== "delivery";
+
+        tableInput.required = orderType === "dine_in";
+        deliveryInput.required = orderType === "delivery";
+    }
+
+    form.querySelectorAll('input[name="order_type"]').forEach(input => {
+        input.addEventListener("change", updateOrderTypeFields);
+    });
+
+    updateOrderTypeFields();
+    renderOrderSummary();
+
+    window.addEventListener("storage", event => {
+        if (event.key === CART_KEY) renderOrderSummary();
+    });
+
+    window.addEventListener("restopos:cart-updated", renderOrderSummary);
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (submitting) return;
+
+        const cart = getCart();
+
+        if (!cart.length) {
+            showMessage("Your cart is empty. Add menu items before checking out.", "error");
+            renderOrderSummary();
+            return;
+        }
+
+        const orderType = form.querySelector(
+            'input[name="order_type"]:checked'
+        )?.value;
+
+        const paymentMethod = form.querySelector(
+            'input[name="payment_method"]:checked'
+        )?.value;
+
+        if (!["dine_in", "takeout", "delivery"].includes(orderType)) {
+            showMessage("Please select a valid order type.", "error");
+            return;
+        }
+
+        if (!["cash", "gcash", "maya", "card", "other"].includes(paymentMethod)) {
+            showMessage("Please select a valid payment method.", "error");
+            return;
+        }
+
+        if (orderType === "dine_in") {
+            const table = Number(tableInput.value);
+
+            if (!Number.isInteger(table) || table < 1 || table > 999) {
+                showMessage("Please enter a valid table number.", "error");
+                tableInput.focus();
+                return;
+            }
+        }
+
+        if (orderType === "delivery" && !deliveryInput.value.trim()) {
+            showMessage("Please enter your delivery address in the delivery details.", "error");
+            deliveryInput.focus();
+            return;
+        }
+
+        if (typeof db === "undefined" || !db || typeof db.rpc !== "function") {
+            showMessage(
+                "Supabase is not configured. Check your ../js/config.js file and make sure the database client is named db.",
+                "error"
+            );
+            return;
+        }
+
+        const extraNotes = document.getElementById("order-notes").value.trim();
+        const notes = [];
+
+        if (orderType === "dine_in") {
+            notes.push(`Table: ${Number(tableInput.value)}`);
+        }
+
+        if (orderType === "delivery") {
+            notes.push(`Delivery address: ${deliveryInput.value.trim()}`);
+        }
+
+        if (extraNotes) {
+            notes.push(`Customer note: ${extraNotes}`);
+        }
+
+        // The database receives item IDs and quantities, not client-calculated totals.
+        const items = cart.map(item => ({
+            menu_item_id: item.id,
+            quantity: Number(item.quantity)
+        }));
+
+        submitting = true;
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting Order...";
+        submitNote.textContent = "Please wait while RestoPOS processes your order.";
+        message.hidden = true;
+
+        try {
+            const { data, error } = await db.rpc("create_pos_order", {
+                p_order_type: orderType,
+                p_payment_method: paymentMethod,
+                p_items: items,
+                p_notes: notes.join("\n")
+            });
+
+            if (error) {
+                console.error("Guest checkout RPC error:", error);
+                throw new Error(error.message || "The database rejected the order.");
+            }
+
+            // Support the response shape already observed from the POS.
+            const result = Array.isArray(data) ? data[0] : data;
+
+            if (!result || result.success === false || !result.order_id) {
+                console.error("Unexpected create_pos_order response:", data);
+                throw new Error(
+                    result?.message ||
+                    "The database did not confirm that the order was created."
+                );
+            }
+
+            // Request the invoice immediately after the database confirms order creation.
+            // Email failure does not roll back or duplicate the already-created order.
+            let invoiceEmailStatus = "Your order was placed. The invoice email request is being processed.";
+            try {
+                if (!db.functions || typeof db.functions.invoke !== "function") {
+                    throw new Error("Supabase Edge Functions are unavailable in this client.");
+                }
+                const { data: invoiceResult, error: invoiceError } =
+                    await db.functions.invoke("send-paid-invoice", {
+                        body: {
+                            order_id: result.order_id,
+                            trigger: "guest_checkout"
+                        }
+                    });
+                if (invoiceError) throw invoiceError;
+                if (invoiceResult?.success) {
+                    invoiceEmailStatus = invoiceResult.already_sent
+                        ? "An invoice email has already been recorded for this order."
+                        : "Your invoice email request was accepted. Please check your inbox and spam folder.";
+                } else {
+                    throw new Error(invoiceResult?.message || "The invoice email service did not confirm the request.");
+                }
+            } catch (invoiceError) {
+                console.error("Invoice email request failed after successful order:", invoiceError);
+                invoiceEmailStatus = "Your order was placed, but the invoice email could not be confirmed. Please contact the restaurant or check your email log.";
+            }
+
+            // Clear the cart only after the RPC confirms an order ID.
+            localStorage.removeItem(CART_KEY);
+            updateCartCounts();
+
+            form.hidden = true;
+            successPanel.hidden = false;
+
+            const orderNumber =
+                result.order_number != null
+                    ? `#${result.order_number}`
+                    : result.order_id;
+
+            document.getElementById("success-order-number").textContent = orderNumber;
+            const invoiceStatus = document.getElementById("invoice-email-status");
+            if (invoiceStatus) invoiceStatus.textContent = invoiceEmailStatus;
+
+            submitNote.textContent = "Order submitted successfully.";
+
+            window.dispatchEvent(new CustomEvent("restopos:cart-updated", {
+                detail: { cart: [] }
+            }));
+
+            successPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        } catch (error) {
+            console.error("Guest checkout failed:", error);
+
+            showMessage(
+                `We couldn't submit your order: ${error.message}. Your cart has been kept. Please check your connection and try again.`,
+                "error"
+            );
+        } finally {
+            submitting = false;
+
+            if (!form.hidden) {
+                submitButton.disabled = getCart().length === 0;
+                submitButton.textContent = "Place Order →";
+            }
+        }
+    });
+});
+</script>
+<script src="../js/branding.js"></script>
+
+<script src="../js/mad-munch-ai.js" defer></script>
+
+<!-- GCash QR Popup -->
+<div id="gcashQrModal" class="gcash-modal" hidden>
+  <div
+    class="gcash-modal-content"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="gcashModalTitle"
+  >
+    <button
+      type="button"
+      id="closeGcashModal"
+      class="gcash-close"
+      aria-label="Close GCash QR popup"
+    >&times;</button>
+
+    <div class="gcash-modal-header">
+      <h2 id="gcashModalTitle">Pay with GCash</h2>
+      <p>Scan the QR code using your GCash app.</p>
+    </div>
+
+    <div class="gcash-qr-box">
+      <img
+        src="../assets/gcash-qr.png"
+        alt="Mad Munch official GCash QR code"
+        class="gcash-qr-image"
+      />
+    </div>
+
+    <h3>Mad Munch</h3>
+    <p class="gcash-instruction">
+      1. Open your GCash app.<br>
+      2. Scan the official QR code.<br>
+      3. Enter the amount shown in your checkout order total.<br>
+      4. Verify the recipient and complete your payment.
+    </p>
+
+    <p class="gcash-warning">
+      Selecting GCash does not confirm payment. Your payment must be verified
+      by Mad Munch.
+    </p>
+
+    <button type="button" id="gcashDoneButton" class="gcash-done-button">
+      Done
+    </button>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const modal = document.getElementById("gcashQrModal");
+  const closeButton = document.getElementById("closeGcashModal");
+  const doneButton = document.getElementById("gcashDoneButton");
+
+  // This assumes the payment radio buttons use name="payment_method".
+  const paymentOptions = document.querySelectorAll(
+    'input[name="payment_method"]'
+  );
+
+  if (!modal || paymentOptions.length === 0) {
+    console.error(
+      "GCash popup: Check the payment radio button name in checkout.html."
+    );
+    return;
+  }
+
+  function closeGcashPopup() {
+    modal.hidden = true;
+  }
+
+  function handlePaymentChange(event) {
+    if (event.target.value.toLowerCase() === "gcash" &&
+        event.target.checked) {
+      modal.hidden = false;
+    } else {
+      closeGcashPopup();
+    }
+  }
+
+  paymentOptions.forEach(function (option) {
+    option.addEventListener("change", handlePaymentChange);
+  });
+
+  closeButton.addEventListener("click", closeGcashPopup);
+  doneButton.addEventListener("click", closeGcashPopup);
+
+  modal.addEventListener("click", function (event) {
+    if (event.target === modal) {
+      closeGcashPopup();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !modal.hidden) {
+      closeGcashPopup();
+    }
+  });
+});
+</script>
+
+</body>
+</html>

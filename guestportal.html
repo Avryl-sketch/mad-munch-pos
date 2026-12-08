@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RestoPOS | Restaurant Management</title>
+
+    <style>
+        :root {
+            --sidebar: #202A32;
+            --sidebar-hover: #37434D;
+            --accent: #E88A46;
+            --background: #F5F6F8;
+            --white: #FFFFFF;
+            --text: #25313B;
+            --muted: #7B8794;
+            --border: #E7EAF0;
+            --green: #198754;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        button, a {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            background: var(--sidebar);
+            color: white;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px;
+            margin-bottom: 30px;
+        }
+
+        .brand-icon {
+            background: var(--accent);
+            color: var(--sidebar);
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+        }
+
+        .brand h2 {
+            font-size: 21px;
+            letter-spacing: 1px;
+        }
+
+        .brand p {
+            color: #B8C2CA;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .section-label {
+            color: #AAB5BE;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            margin: 18px 10px 10px;
+        }
+
+        .portal-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .portal-btn {
+            border: 1px solid #46515A;
+            border-radius: 9px;
+            padding: 12px 5px;
+            background: transparent;
+            color: #E0E5E9;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .portal-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #202A32;
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #D4DCE2;
+            text-align: left;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .nav-link.active {
+            border-left: 3px solid var(--accent);
+        }
+
+        .nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 20px 8px 0;
+            color: #B8C2CA;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* MAIN AREA */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 78px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            gap: 15px;
+        }
+
+        .topbar h3 {
+            font-size: 20px;
+        }
+
+        .topbar p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .status {
+            background: #E7F6ED;
+            color: var(--green);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #FBE7D8;
+            color: #9C5424;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px 32px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .welcome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+
+        .welcome h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .primary-btn {
+            background: var(--accent);
+            color: #202A32;
+            border: none;
+            padding: 12px 17px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .primary-btn:hover {
+            background: #D97736;
+        }
+
+        /* DASHBOARD CARDS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 22px;
+            border-radius: 12px;
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .stat-icon {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            background: #FFF0E4;
+            color: #C66B2C;
+            border-radius: 10px;
+            font-size: 20px;
+        }
+
+        .stat-card h2 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .stat-note {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .panel-heading h3 {
+            font-size: 15px;
+        }
+
+        .panel-heading span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .chart {
+            height: 200px;
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            gap: 14px;
+            border-bottom: 1px solid var(--border);
+            padding: 0 5px;
+        }
+
+        .chart-item {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: end;
+            gap: 9px;
+            flex: 1;
+        }
+
+        .bar {
+            width: 100%;
+            max-width: 37px;
+            background: #F6C7A5;
+            border-radius: 6px 6px 0 0;
+            min-height: 8px;
+            transition: 0.2s;
+        }
+
+        .bar:hover {
+            background: var(--accent);
+        }
+
+        .chart-item small {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 10px;
+        }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .order-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-row:last-child {
+            border-bottom: none;
+        }
+
+        .order-info strong {
+            font-size: 12px;
+        }
+
+        .order-info p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .order-amount {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .order-amount strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            background: #FFF0D8;
+            color: #9B6500;
+        }
+
+        .badge.green {
+            background: #E2F5E9;
+            color: #198754;
+        }
+
+        .badge.blue {
+            background: #E5EEFF;
+            color: #315DA8;
+        }
+
+        .page-message {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .page-message .big-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .page-message h2 {
+            margin-bottom: 10px;
+        }
+
+        .page-message p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 220px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .app {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 16px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .section-label {
+                margin-top: 10px;
+            }
+
+            .navigation {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .nav-link {
+                padding: 10px 8px;
+                font-size: 11px;
+                gap: 6px;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            .topbar {
+                height: 68px;
+                padding: 0 16px;
+            }
+
+            .topbar h3 {
+                font-size: 16px;
+            }
+
+            .topbar-right {
+                gap: 8px;
+            }
+
+            .status {
+                font-size: 9px;
+                padding: 7px;
+            }
+
+            .content {
+                padding: 22px 15px;
+            }
+
+            .welcome {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .welcome h1 {
+                font-size: 22px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h2 {
+                font-size: 21px;
+            }
+
+            .stat-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="css/mad-munch-ai.css">
+</head>
+
+<body>
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🍽</div>
+            <div>
+                <h2>RESTOPOS</h2>
+                <p>Restaurant Management</p>
+            </div>
+        </div>
+
+        <p class="section-label">SWITCH PORTAL</p>
+
+        <div class="portal-switch">
+            <button class="portal-btn active" data-portal="admin">
+                🖥️<br>Admin Portal
+            </button>
+            <button class="portal-btn" data-portal="guest">
+                👤<br>Guest Portal
+            </button>
+        </div>
+
+        <p class="section-label" id="nav-label">ADMIN NAVIGATION</p>
+
+        <nav class="navigation" id="navigation"></nav>
+
+        <div class="sidebar-footer">
+            <div>● System Interface</div>
+            <div>Restaurant POS v1.0</div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h3 id="topbar-title">Dashboard</h3>
+                <p>Restaurant Management System</p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="status">● Demo Mode</span>
+                <div class="avatar">A</div>
+            </div>
+        </header>
+
+        <section class="content" id="page-content"></section>
+
+    </main>
+</div>
+
+<script>
+    // Navigation configuration
+    const menus = {
+        admin: [
+            { label: "Dashboard", icon: "▦" },
+            { label: "POS / Cashier", icon: "▣" },
+            { label: "Orders", icon: "☷" },
+            { label: "Menu Management", icon: "🍽" },
+            { label: "Billing & Payments", icon: "₱" },
+            { label: "Inventory", icon: "▤" },
+            { label: "Customers", icon: "♙" },
+            { label: "Feedback", icon: "✉" },
+            { label: "Reports", icon: "▥" },
+            { label: "Settings", icon: "⚙" }
+        ],
+        guest: [
+            { label: "Home", icon: "⌂" },
+            { label: "Food Menu", icon: "🍽" },
+            { label: "My Cart", icon: "🛒" },
+            { label: "My Orders", icon: "☷" },
+            { label: "My Bill", icon: "▤" },
+            { label: "Payments", icon: "₱" },
+            { label: "Feedback", icon: "✉" },
+            { label: "My Account", icon: "♙" }
+        ]
+    };
+
+    let currentPortal = "admin";
+    let currentPage = "Dashboard";
+
+    const navigation = document.getElementById("navigation");
+    const pageContent = document.getElementById("page-content");
+    const topbarTitle = document.getElementById("topbar-title");
+    const navLabel = document.getElementById("nav-label");
+
+    // Render the sidebar
+    function renderNavigation() {
+        navigation.innerHTML = "";
+
+        menus[currentPortal].forEach(item => {
+            const button = document.createElement("button");
+
+            button.className = "nav-link";
+            button.classList.toggle(
+                "active",
+                item.label === currentPage
+            );
+
+            const icon = document.createElement("span");
+            icon.className = "nav-icon";
+            icon.textContent = item.icon;
+
+            const label = document.createElement("span");
+            label.textContent = item.label;
+
+            button.append(icon, label);
+
+            button.addEventListener("click", () => {
+                currentPage = item.label;
+                renderNavigation();
+                renderPage();
+            });
+
+            navigation.appendChild(button);
+        });
+
+        navLabel.textContent =
+            currentPortal === "admin"
+                ? "ADMIN NAVIGATION"
+                : "GUEST NAVIGATION";
+
+        document.querySelectorAll(".portal-btn").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.portal === currentPortal
+            );
+        });
+    }
+
+    // Dashboard demo data
+    function renderDashboard() {
+        return `
+            <div class="welcome">
+                <div>
+                    <h1>Good day, Admin! 👋</h1>
+                    <p>Here is an overview of your restaurant.</p>
+                </div>
+
+                <button class="primary-btn"
+                    onclick="openPage('POS / Cashier')">
+                    + New Order
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Today's Sales</span>
+                        <span class="stat-icon">₱</span>
+                    </div>
+                    <h2>₱12,450</h2>
+                    <p class="stat-note">Sample sales amount</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Total Orders</span>
+                        <span class="stat-icon">🛍</span>
+                    </div>
+                    <h2>48</h2>
+                    <p class="stat-note">Sample order count</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Pending Orders</span>
+                        <span class="stat-icon">◷</span>
+                    </div>
+                    <h2>5</h2>
+                    <p class="stat-note">Sample pending count</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Customer Rating</span>
+                        <span class="stat-icon">★</span>
+                    </div>
+                    <h2>4.8/5</h2>
+                    <p class="stat-note">Sample rating</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Sales Overview</h3>
+                        <span>Sample weekly data</span>
+                    </div>
+
+                    <div class="chart">
+                        ${[
+                            ["Mon", 40],
+                            ["Tue", 65],
+                            ["Wed", 48],
+                            ["Thu", 80],
+                            ["Fri", 57],
+                            ["Sat", 95],
+                            ["Sun", 70]
+                        ].map(([day, height]) => `
+                            <div class="chart-item">
+                                <div class="bar"
+                                    style="height:${height}%"
+                                    title="${day}: sample sales">
+                                </div>
+                                <small>${day}</small>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Recent Orders</h3>
+                        <span>Demo</span>
+                    </div>
+
+                    <div class="order-list">
+                        <div class="order-row">
+                            <div class="order-info">
+                                <strong>#ORD-001</strong>
+                                <p>Table 1</p>
+                            </div>
+                            <div class="order-amount">
+                                <strong>₱450.00</strong>
+                                <span class="badge">Pending</span>
+                            </div>
+                        </div>
+
+                        <div class="order-row">
+                            <div class="order-info">
+                                <strong>#ORD-002</strong>
+                                <p>Online Guest</p>
+                            </div>
+                            <div class="order-amount">
+                                <strong>₱320.00</strong>
+                                <span class="badge blue">Preparing</span>
+                            </div>
+                        </div>
+
+                        <div class="order-row">
+                            <div class="order-info">
+                                <strong>#ORD-003</strong>
+                                <p>Table 3</p>
+                            </div>
+                            <div class="order-amount">
+                                <strong>₱580.00</strong>
+                                <span class="badge green">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Placeholder for pages we will build next
+    function renderPlaceholder() {
+        const isGuest = currentPortal === "guest";
+
+        const descriptions = {
+            "POS / Cashier": "Create restaurant orders and calculate totals.",
+            "Orders": "View incoming orders and update their status.",
+            "Menu Management": "Add food items, descriptions, photos, and prices.",
+            "Billing & Payments": "Review bills and verified payment records.",
+            "Inventory": "Track restaurant ingredients and stock.",
+            "Customers": "Manage customer profiles and order history.",
+            "Feedback": "Read guest reviews and ratings.",
+            "Reports": "Review restaurant sales and performance.",
+            "Settings": "Configure restaurant information and preferences.",
+            "Home": "Welcome to our restaurant!",
+            "Food Menu": "Browse meals, food categories, and prices.",
+            "My Cart": "Review your selected food before ordering.",
+            "My Orders": "Track your order status.",
+            "My Bill": "View your order totals and outstanding balance.",
+            "Payments": "Review available payment methods and payment status.",
+            "My Account": "View your profile and order history."
+        };
+
+        const icons = {
+            "POS / Cashier": "🧾",
+            "Orders": "📋",
+            "Menu Management": "🍽️",
+            "Billing & Payments": "💳",
+            "Inventory": "📦",
+            "Customers": "👥",
+            "Feedback": "💬",
+            "Reports": "📊",
+            "Settings": "⚙️",
+            "Home": "🏠",
+            "Food Menu": "🍔",
+            "My Cart": "🛒",
+            "My Orders": "📋",
+            "My Bill": "🧾",
+            "Payments": "💳",
+            "My Account": "👤"
+        };
+
+        return `
+            <div class="welcome">
+                <div>
+                    <h1>${currentPage}</h1>
+                    <p>${isGuest
+                        ? "Guest Portal"
+                        : "Admin Portal"}</p>
+                </div>
+            </div>
+
+            <div class="page-message">
+                <div class="big-icon">
+                    ${icons[currentPage] || "🍽️"}
+                </div>
+
+                <h2>${currentPage}</h2>
+
+                <p>${descriptions[currentPage]
+                    || "This page will be developed next."}</p>
+
+                <br>
+
+                <p>
+                    This is the starting layout.
+                    We will add the actual functionality in the next steps.
+                </p>
+            </div>
+        `;
+    }
+
+    // Render the current page
+    function renderPage() {
+        topbarTitle.textContent = currentPage;
+
+        if (currentPortal === "admin" &&
+            currentPage === "Dashboard") {
+            pageContent.innerHTML = renderDashboard();
+        } else {
+            pageContent.innerHTML = renderPlaceholder();
+        }
+    }
+
+    // Switch portals without leaving this page
+    function switchPortal(portal) {
+        currentPortal = portal;
+
+        currentPage = portal === "admin"
+            ? "Dashboard"
+            : "Home";
+
+        renderNavigation();
+        renderPage();
+    }
+
+    function openPage(page) {
+        currentPage = page;
+        renderNavigation();
+        renderPage();
+    }
+
+    document.querySelectorAll(".portal-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            switchPortal(button.dataset.portal);
+        });
+    });
+
+    // Initial display
+    renderNavigation();
+    renderPage();
+</script>
+
+
+<script src="js/mad-munch-ai.js" defer></script>
+</body>
+</html>

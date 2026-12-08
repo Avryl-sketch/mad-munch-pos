@@ -1,0 +1,870 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mad Munch | Point of Sale</title>
+
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/pos.css">
+    <link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/layout-consistency.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/menu-images.js"></script>
+    <script src="js/auth.js" defer></script>
+    <link rel="stylesheet" href="css/mad-munch-ai.css">
+</head>
+
+<body data-protected="admin" style="visibility:hidden">
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+    <div class="brand-icon">
+        <img src="assets/mad-munch-logo.jpg" alt="Mad Munch logo">
+    </div>
+    <div>
+        <h2>MAD MUNCH</h2>
+        <p>Restaurant Management</p>
+    </div>
+</div>
+
+        <p class="section-label">SWITCH PORTAL</p>
+
+        <div class="portal-switch">
+            <button class="portal-btn active" data-portal="admin" type="button">
+                🖥️ Admin
+            </button>
+            <button class="portal-btn" data-portal="guest" type="button">
+                👤 Guest
+            </button>
+        </div>
+
+        <p class="section-label" id="nav-label">ADMIN NAVIGATION</p>
+
+        <nav class="navigation" id="navigation"></nav>
+
+        <div class="sidebar-footer">
+            <div>● POS Interface</div>
+            <div>Restaurant POS v1.0</div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Point of Sale</h1>
+                <p class="page-subtitle">Select food items and add them to the current order.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="status">● Live Database</span>
+                <div class="avatar">A</div>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="page-heading">
+                <button class="primary-btn" id="new-order-btn"
+                    style="background:var(--accent);border:none;padding:12px 15px;border-radius:8px;font-weight:bold;font-size:12px;">
+                    + New Order
+                </button>
+            </div>
+
+        <div class="pos-layout">
+
+                <!-- FOOD MENU -->
+                <section class="menu-panel">
+
+                    <div class="menu-toolbar">
+                        <div class="search-box">
+                            <input
+                                type="search"
+                                id="search-input"
+                                placeholder="🔍 Search food..."
+                                aria-label="Search food menu">
+                        </div>
+
+                        <select class="category-select"
+                            id="category-select"
+                            aria-label="Filter food category">
+                            <option value="All">All Categories</option>
+                            <option value="Meals">Meals</option>
+                            <option value="Burgers">Burgers</option>
+                            <option value="Pizza">Pizza</option>
+                            <option value="Drinks">Drinks</option>
+                            <option value="Desserts">Desserts</option>
+                        </select>
+                    </div>
+
+                    <div class="category-buttons" id="category-buttons">
+                        <button class="category-btn active"
+                            data-category="All">All</button>
+                        <button class="category-btn"
+                            data-category="Meals">Meals</button>
+                        <button class="category-btn"
+                            data-category="Burgers">Burgers</button>
+                        <button class="category-btn"
+                            data-category="Pizza">Pizza</button>
+                        <button class="category-btn"
+                            data-category="Drinks">Drinks</button>
+                        <button class="category-btn"
+                            data-category="Desserts">Desserts</button>
+                    </div>
+
+                    <div class="menu-heading">
+                        <h2>Food Menu</h2>
+                        <span id="menu-count">0 items</span>
+                    </div>
+
+                    <div class="food-grid" id="food-grid"></div>
+
+                </section>
+
+                <!-- ORDER CART -->
+                <aside class="cart-panel">
+
+                    <div class="cart-header">
+                        <h2>Current Order</h2>
+                        <span class="cart-count" id="cart-count">0 items</span>
+                    </div>
+
+                    <div class="cart-settings">
+                        <div class="form-group">
+                            <label for="order-type">Order Type</label>
+                            <select id="order-type">
+                                <option value="Dine-in">Dine-in</option>
+                                <option value="Takeout">Takeout</option>
+                                <option value="Online">Online</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="table-number">Table Number</label>
+                            <select id="table-number">
+                                <option value="">No table</option>
+                                <option value="Table 1">Table 1</option>
+                                <option value="Table 2">Table 2</option>
+                                <option value="Table 3">Table 3</option>
+                                <option value="Table 4">Table 4</option>
+                                <option value="Table 5">Table 5</option>
+                                <option value="Table 6">Table 6</option>
+                                <option value="Table 7">Table 7</option>
+                                <option value="Table 8">Table 8</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="cart-items" id="cart-items"></div>
+
+                    <div class="cart-footer">
+
+                        <div class="summary-row muted">
+                            <span>Subtotal</span>
+                            <span id="subtotal">₱0.00</span>
+                        </div>
+
+                        <div class="summary-row muted">
+                            <span>Tax</span>
+                            <span id="tax">₱0.00</span>
+                        </div>
+
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <span id="total">₱0.00</span>
+                        </div>
+
+                        <div class="form-group" style="margin-top:15px;">
+                            <label for="payment-method">Payment Method</label>
+                            <select id="payment-method">
+                                <option value="Cash">Cash</option>
+                                <option value="GCash">GCash</option>
+                                <option value="Card">Credit / Debit Card</option>
+                                <option value="Pending">Pay Later / Pending</option>
+                            </select>
+                        </div>
+
+                        <button class="checkout-btn" id="checkout-btn" disabled>
+                            Complete Demo Order
+                        </button>
+
+                        <button class="clear-btn" id="clear-btn">
+                            Clear Current Order
+                        </button>
+
+                        <p class="notice">
+                            Demo only. Orders and payments are not saved
+                            to a database yet.
+                        </p>
+                    </div>
+
+                </aside>
+
+            </div>
+        </section>
+    </main>
+</div>
+
+
+<script>
+(() => {
+    "use strict";
+
+    const TAX_RATE = 0.12;
+
+    let foodItems = [];
+    let cart = [];
+    let selectedCategory = "All";
+    let searchTerm = "";
+    let isCheckingOut = false;
+
+    const $ = id => document.getElementById(id);
+
+    const peso = amount =>
+        new Intl.NumberFormat("en-PH", {
+            style: "currency",
+            currency: "PHP"
+        }).format(Number(amount) || 0);
+
+    const roundMoney = amount =>
+        Math.round((Number(amount) + Number.EPSILON) * 100) / 100;
+
+    const escapeHTML = value =>
+        String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+
+    function getDatabase() {
+        if (typeof db === "undefined" || !db) {
+            throw new Error(
+                "Supabase is not configured. Check js/config.js."
+            );
+        }
+
+        return db;
+    }
+
+    function setStatus(message, isError = false) {
+        const status = document.querySelector(".status");
+        if (!status) return;
+
+        status.textContent = message;
+        status.style.background = isError ? "#FCE8E8" : "#E7F6ED";
+        status.style.color = isError ? "#DC3545" : "#198754";
+    }
+
+    function setNotice(message) {
+        const notice = document.querySelector(".notice");
+        if (notice) notice.textContent = message;
+    }
+
+    function foodIcon(item) {
+        const category = String(item.category || "").toLowerCase();
+        const name = String(item.name || "").toLowerCase();
+
+        if (name.includes("burger")) return "🍔";
+        if (name.includes("pizza")) return "🍕";
+        if (name.includes("fries")) return "🍟";
+        if (name.includes("cake")) return "🍰";
+        if (name.includes("ice cream")) return "🍨";
+        if (name.includes("coffee")) return "☕";
+        if (name.includes("lemon")) return "🍋";
+        if (name.includes("chicken")) return "🍗";
+        if (name.includes("steak") || name.includes("beef")) return "🥩";
+        if (name.includes("sisig")) return "🍳";
+        if (category.includes("drink")) return "🥤";
+        if (category.includes("dessert")) return "🍰";
+        if (category.includes("pizza")) return "🍕";
+        if (category.includes("burger")) return "🍔";
+
+        return "🍽️";
+    }
+
+    // Keep option values consistent with the expected database RPC.
+    $("order-type").innerHTML = `
+        <option value="dine_in">Dine-in</option>
+        <option value="takeout">Takeout</option>
+        <option value="delivery">Delivery</option>
+    `;
+
+    $("payment-method").innerHTML = `
+        <option value="cash">Cash</option>
+        <option value="gcash">GCash</option>
+        <option value="card">Credit / Debit Card</option>
+        <option value="maya">Maya</option>
+        <option value="other">Other</option>
+    `;
+
+    // MENU
+
+    async function loadMenu() {
+        const grid = $("food-grid");
+
+        grid.innerHTML = `
+            <div class="no-results">Loading menu items...</div>
+        `;
+
+        setStatus("Connecting to database");
+
+        try {
+            const database = getDatabase();
+
+            const { data, error } = await database
+                .from("menu_items")
+                .select(
+                    "id, name, description, category, price, image_url, is_available"
+                )
+                .eq("is_available", true)
+                .order("name", { ascending: true });
+
+            if (error) throw error;
+
+            foodItems = (data || [])
+                .map(item => ({
+                    // Normalize IDs to strings so buttons work with
+                    // both UUID and numeric database IDs.
+                    id: String(item.id),
+                    name: String(item.name || ""),
+                    category: String(item.category || "Other"),
+                    price: Number(item.price),
+                    description: String(
+                        item.description || item.category || "Menu item"
+                    ),
+                    image_url: item.image_url || null
+                }))
+                .filter(item =>
+                    item.id &&
+                    item.name &&
+                    Number.isFinite(item.price) &&
+                    item.price >= 0
+                );
+
+            updateCategoryOptions();
+            renderMenu();
+
+            setStatus("● Live Database");
+            setNotice(
+                "Menu connected to Supabase. Checkout saves through the database. Tax rate: 12%."
+            );
+        } catch (error) {
+            console.error("Menu loading error:", error);
+
+            foodItems = [];
+            updateCategoryOptions();
+            renderMenu();
+
+            setStatus("Menu unavailable", true);
+            setNotice(
+                "Could not load the menu. Check js/config.js, your menu_items columns, and Supabase SELECT permissions."
+            );
+        }
+    }
+
+    function updateCategoryOptions() {
+        const categories = [
+            ...new Set(foodItems.map(item => item.category).filter(Boolean))
+        ].sort((a, b) => a.localeCompare(b));
+
+        const select = $("category-select");
+        const buttons = $("category-buttons");
+
+        if (!categories.includes(selectedCategory)) {
+            selectedCategory = "All";
+        }
+
+        select.innerHTML = `
+            <option value="All">All Categories</option>
+            ${categories.map(category => `
+                <option value="${escapeHTML(category)}">
+                    ${escapeHTML(category)}
+                </option>
+            `).join("")}
+        `;
+
+        select.value = selectedCategory;
+
+        buttons.innerHTML = `
+            <button class="category-btn ${
+                selectedCategory === "All" ? "active" : ""
+            }" data-category="All">All</button>
+            ${categories.map(category => `
+                <button
+                    class="category-btn ${
+                        selectedCategory === category ? "active" : ""
+                    }"
+                    data-category="${escapeHTML(category)}">
+                    ${escapeHTML(category)}
+                </button>
+            `).join("")}
+        `;
+    }
+
+    function renderMenu() {
+        const grid = $("food-grid");
+
+        const filteredItems = foodItems.filter(item => {
+            const matchesCategory =
+                selectedCategory === "All" ||
+                item.category === selectedCategory;
+
+            const searchableText =
+                `${item.name} ${item.category} ${item.description}`
+                    .toLowerCase();
+
+            return matchesCategory &&
+                searchableText.includes(searchTerm);
+        });
+
+        $("menu-count").textContent =
+            `${filteredItems.length} item${filteredItems.length === 1 ? "" : "s"}`;
+
+        if (filteredItems.length === 0) {
+            grid.innerHTML = `
+                <div class="no-results">
+                    No available menu items found.
+                    Check Menu Management or try another search.
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = filteredItems.map(item => {
+            const menuPhoto = window.MadMunchImages?.resolve(item) || item.image_url || "";
+            const imageContent = menuPhoto
+                ? `
+                    <img
+                        src="${escapeHTML(menuPhoto)}"
+                        alt="${escapeHTML(item.name)}"
+                        loading="lazy"
+                        style="width:100%;height:100%;object-fit:cover;"
+                        onerror="
+                            this.style.display='none';
+                            this.nextElementSibling.style.display='block';
+                        ">
+                    <span style="display:none">${foodIcon(item)}</span>
+                `
+                : foodIcon(item);
+
+            return `
+                <article class="food-card">
+                    <div class="food-image">${imageContent}</div>
+                    <div class="food-info">
+                        <h3>${escapeHTML(item.name)}</h3>
+                        <p>${escapeHTML(item.description)}</p>
+                        <div class="food-bottom">
+                            <span class="food-price">${peso(item.price)}</span>
+                            <button
+                                class="add-btn"
+                                data-add-id="${escapeHTML(item.id)}"
+                                aria-label="Add ${escapeHTML(item.name)} to order">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join("");
+    }
+
+    // CART
+
+    function addToCart(id) {
+        if (isCheckingOut) return;
+
+        const item = foodItems.find(food => food.id === String(id));
+        if (!item) return;
+
+        const existing = cart.find(
+            cartItem => cartItem.id === item.id
+        );
+
+        if (existing) {
+            existing.quantity += 1;
+        } else {
+            cart.push({ ...item, quantity: 1 });
+        }
+
+        renderCart();
+    }
+
+    function changeQuantity(id, amount) {
+        if (isCheckingOut) return;
+
+        const item = cart.find(
+            cartItem => cartItem.id === String(id)
+        );
+
+        if (!item) return;
+
+        item.quantity += amount;
+
+        if (item.quantity <= 0) {
+            cart = cart.filter(
+                cartItem => cartItem.id !== String(id)
+            );
+        }
+
+        renderCart();
+    }
+
+    function removeFromCart(id) {
+        if (isCheckingOut) return;
+
+        cart = cart.filter(
+            item => item.id !== String(id)
+        );
+
+        renderCart();
+    }
+
+    function clearCart() {
+        if (cart.length === 0 || isCheckingOut) return;
+
+        if (!confirm("Clear all items from the current order?")) return;
+
+        cart = [];
+        renderCart();
+    }
+
+    // TOTALS — DISPLAY ESTIMATE ONLY.
+    // The database must independently calculate and validate the final totals.
+
+    function calculateTotals() {
+        const subtotal = roundMoney(
+            cart.reduce(
+                (sum, item) => sum + item.price * item.quantity,
+                0
+            )
+        );
+
+        const tax = roundMoney(subtotal * TAX_RATE);
+        const total = roundMoney(subtotal + tax);
+
+        return { subtotal, tax, total };
+    }
+
+    function renderCart() {
+        const container = $("cart-items");
+        const count = cart.reduce(
+            (sum, item) => sum + item.quantity,
+            0
+        );
+
+        $("cart-count").textContent =
+            `${count} item${count === 1 ? "" : "s"}`;
+
+        if (cart.length === 0) {
+            container.innerHTML = `
+                <div class="empty-cart">
+                    <div>🛒</div>
+                    <p>Your order is empty.<br>
+                    Add food items from the menu.</p>
+                </div>
+            `;
+        } else {
+            container.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div>
+                        <h4>${escapeHTML(item.name)}</h4>
+                        <div class="item-price">${peso(item.price)} each</div>
+                        <button
+                            class="remove-btn"
+                            data-remove-id="${escapeHTML(item.id)}"
+                            ${isCheckingOut ? "disabled" : ""}>
+                            Remove
+                        </button>
+                    </div>
+                    <div class="cart-item-right">
+                        <div class="cart-item-total">
+                            ${peso(item.price * item.quantity)}
+                        </div>
+                        <div class="quantity-control">
+                            <button
+                                data-change-id="${escapeHTML(item.id)}"
+                                data-amount="-1"
+                                aria-label="Decrease quantity"
+                                ${isCheckingOut ? "disabled" : ""}>−</button>
+                            <span>${item.quantity}</span>
+                            <button
+                                data-change-id="${escapeHTML(item.id)}"
+                                data-amount="1"
+                                aria-label="Increase quantity"
+                                ${isCheckingOut ? "disabled" : ""}>+</button>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        const totals = calculateTotals();
+
+        $("subtotal").textContent = peso(totals.subtotal);
+        $("tax").textContent = peso(totals.tax);
+        $("total").textContent = peso(totals.total);
+
+        $("checkout-btn").disabled =
+            cart.length === 0 || isCheckingOut;
+
+        $("clear-btn").disabled = isCheckingOut;
+        $("new-order-btn").disabled = isCheckingOut;
+    }
+
+    // CHECKOUT
+
+    async function checkout() {
+        if (cart.length === 0 || isCheckingOut) return;
+
+        const orderType = $("order-type").value;
+        const table = $("table-number").value;
+        const paymentMethod = $("payment-method").value;
+        const paymentLabel =
+            $("payment-method").selectedOptions[0].text;
+
+        if (orderType === "dine_in" && !table) {
+            alert("Please select a table for this dine-in order.");
+            return;
+        }
+
+        if (
+            !["dine_in", "takeout", "delivery"].includes(orderType)
+        ) {
+            alert("Please select a valid order type.");
+            return;
+        }
+
+        if (
+            !["cash", "gcash", "card", "maya", "other"]
+                .includes(paymentMethod)
+        ) {
+            alert("Please select a valid payment method.");
+            return;
+        }
+
+        if (cart.some(item =>
+            !Number.isInteger(item.quantity) ||
+            item.quantity < 1 ||
+            !Number.isFinite(item.price) ||
+            item.price < 0
+        )) {
+            alert("The cart contains an invalid item or quantity.");
+            return;
+        }
+
+        const totals = calculateTotals();
+
+        const details = cart.map(item =>
+            `${item.quantity} × ${item.name} — ${peso(item.price * item.quantity)}`
+        ).join("\n");
+
+        const confirmed = confirm(
+            "ORDER SUMMARY\n\n" +
+            details + "\n\n" +
+            "Order type: " +
+            $("order-type").selectedOptions[0].text + "\n" +
+            (orderType === "dine_in" ? "Table: " + table + "\n" : "") +
+            "Payment method: " + paymentLabel + "\n" +
+            "Subtotal: " + peso(totals.subtotal) + "\n" +
+            "12% tax: " + peso(totals.tax) + "\n" +
+            "Total: " + peso(totals.total) + "\n\n" +
+            "This records an order and payment method; it does not process a digital payment. Confirm only when the payment status is correct.\n\n" +
+            "Save this order?"
+        );
+
+        if (!confirmed) return;
+
+        isCheckingOut = true;
+        $("checkout-btn").textContent = "Saving Order...";
+        renderCart();
+        setStatus("Saving order");
+
+        try {
+            const database = getDatabase();
+
+            // Send identifiers and quantities only.
+            // Never trust browser prices for the final database total.
+            const items = cart.map(item => ({
+                menu_item_id: item.id,
+                quantity: item.quantity
+            }));
+
+            const notes = orderType === "dine_in"
+                ? `Table: ${table}`
+                : "";
+
+            const { data, error } = await database.rpc(
+                "create_pos_order",
+                {
+                    p_order_type: orderType,
+                    p_payment_method: paymentMethod,
+                    p_items: items,
+                    p_notes: notes
+                }
+            );
+
+            if (error) {
+                throw new Error(
+                    error.message || "The database could not save the order."
+                );
+            }
+
+            // The RPC must return a JSON object with success: true.
+            if (!data || data.success !== true) {
+                throw new Error(
+                    data?.message ||
+                    "The database did not confirm that the order was saved."
+                );
+            }
+
+            // Keep the cart until the database confirms success.
+            const savedOrder = data;
+
+            cart = [];
+            renderCart();
+
+            $("order-type").value = "dine_in";
+            $("table-number").value = "";
+            $("payment-method").value = "cash";
+
+            setStatus("● Live Database");
+
+            const savedSubtotal = Number(savedOrder.subtotal);
+            const savedTax = Number(savedOrder.tax_amount);
+            const savedTotal = Number(savedOrder.total);
+
+            const hasSavedTotals =
+                Number.isFinite(savedSubtotal) &&
+                Number.isFinite(savedTax) &&
+                Number.isFinite(savedTotal);
+
+            alert(
+                "Order saved successfully!\n\n" +
+                "Order number: " +
+                (savedOrder.order_number ?? "Saved") + "\n" +
+                (hasSavedTotals
+                    ? "Subtotal: " + peso(savedSubtotal) + "\n" +
+                      "12% tax: " + peso(savedTax) + "\n" +
+                      "Total: " + peso(savedTotal) + "\n"
+                    : "The database saved the order. Check the Orders page for the final totals.\n") +
+                "\nPayment method: " + paymentLabel +
+                "\n\nVerify the payment status in your billing system."
+            );
+
+        } catch (error) {
+            console.error("POS checkout failed:", error);
+
+            alert(
+                "Could not confirm checkout.\n\n" +
+                error.message +
+                "\n\nYour cart has been kept. Check the Orders page before retrying in case the database saved the order but the response was interrupted."
+            );
+
+            setStatus("Checkout error", true);
+
+        } finally {
+            isCheckingOut = false;
+            $("checkout-btn").textContent = "Complete Order";
+            renderCart();
+        }
+    }
+
+    // EVENTS
+
+    $("food-grid").addEventListener("click", event => {
+        const button = event.target.closest("[data-add-id]");
+        if (button) addToCart(button.dataset.addId);
+    });
+
+    $("cart-items").addEventListener("click", event => {
+        const changeButton = event.target.closest("[data-change-id]");
+        const removeButton = event.target.closest("[data-remove-id]");
+
+        if (changeButton) {
+            changeQuantity(
+                changeButton.dataset.changeId,
+                Number(changeButton.dataset.amount)
+            );
+        }
+
+        if (removeButton) {
+            removeFromCart(removeButton.dataset.removeId);
+        }
+    });
+
+    $("search-input").addEventListener("input", event => {
+        searchTerm = event.target.value.trim().toLowerCase();
+        renderMenu();
+    });
+
+    $("category-select").addEventListener("change", event => {
+        selectedCategory = event.target.value;
+        syncCategoryButtons();
+        renderMenu();
+    });
+
+    $("category-buttons").addEventListener("click", event => {
+        const button = event.target.closest("[data-category]");
+        if (!button) return;
+
+        selectedCategory = button.dataset.category;
+        $("category-select").value = selectedCategory;
+
+        syncCategoryButtons();
+        renderMenu();
+    });
+
+    function syncCategoryButtons() {
+        document.querySelectorAll(".category-btn").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.category === selectedCategory
+            );
+        });
+    }
+
+    $("clear-btn").addEventListener("click", clearCart);
+
+    $("new-order-btn").addEventListener("click", () => {
+        if (isCheckingOut) return;
+
+        if (
+            cart.length > 0 &&
+            !confirm("Start a new order and clear the current cart?")
+        ) {
+            return;
+        }
+
+        cart = [];
+        $("order-type").value = "dine_in";
+        $("table-number").value = "";
+        $("payment-method").value = "cash";
+
+        renderCart();
+    });
+
+    $("checkout-btn").addEventListener("click", checkout);
+
+    // INITIALIZE
+    renderCart();
+    loadMenu();
+})();
+</script>
+<script src="js/sidebar.js"></script>
+<script src="js/branding.js"></script>
+
+<script src="js/mad-munch-ai.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,567 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mad Munch | Feedback</title>
+
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/guest.css">
+    <link rel="stylesheet" href="../css/guest-feedback.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/guest-auth.js" defer></script>
+    <link rel="stylesheet" href="../css/mad-munch-ai.css">
+</head>
+
+<body>
+<div class="app guest-app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+<a class="brand" href="home.html">
+    <div class="brand-icon">
+        <img src="../assets/mad-munch-logo.jpg" alt="Mad Munch logo">
+    </div>
+
+    <div class="brand-text">
+        <h2>MAD MUNCH</h2>
+        <p>Restaurant Management</p>
+    </div>
+</a>
+
+        <p class="section-label">SWITCH PORTAL</p>
+
+        <div class="portal-switch">
+            <a class="portal-btn" href="../index.html">🖥️ Admin</a>
+            <a class="portal-btn active" href="home.html">👤 Guest</a>
+        </div>
+
+        <p class="section-label">GUEST NAVIGATION</p>
+
+        <nav class="navigation" aria-label="Guest navigation">
+            <a class="nav-link" href="home.html">
+                <span class="nav-icon">⌂</span>
+                <span class="nav-text">Home</span>
+            </a>
+
+            <a class="nav-link" href="menu.html">
+                <span class="nav-icon">🍽</span>
+                <span class="nav-text">Food Menu</span>
+            </a>
+
+            <a class="nav-link" href="cart.html">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-text">My Cart</span>
+                <span class="guest-cart-count" id="sidebar-cart-count">0</span>
+            </a>
+
+            <a class="nav-link" href="order.html">
+                <span class="nav-icon">☷</span>
+                <span class="nav-text">My Orders</span>
+            </a>
+
+            <a class="nav-link" href="my-bill.html">
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">My Bill</span>
+            </a>
+
+            <a class="nav-link active" href="feedback.html" aria-current="page">
+                <span class="nav-icon">✉</span>
+                <span class="nav-text">Feedback</span>
+            </a>
+
+            <a class="nav-link" href="account.html">
+                <span class="nav-icon">♙</span>
+                <span class="nav-text">My Account</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div>● Guest Portal</div>
+            <div>Restaurant Management</div>
+            <div>RestoPOS v1.0</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Feedback</h1>
+                <p class="page-subtitle">
+                    Tell us about your dining experience.
+                </p>
+            </div>
+
+            <div class="guest-topbar-actions">
+                <a class="guest-cart-button" href="cart.html">
+                    <span>🛒</span>
+                    <span>My Cart</span>
+                    <span class="guest-cart-count" id="topbar-cart-count">0</span>
+                </a>
+
+                <a class="guest-account-button" href="account.html"
+                   aria-label="My Account">♙</a>
+            </div>
+        </header>
+
+        <section class="content guest-content guest-feedback-content">
+
+            <!-- INTRODUCTION -->
+            <section class="feedback-intro">
+                <div class="feedback-intro-icon" aria-hidden="true">💬</div>
+                <div>
+                    <span class="feedback-eyebrow">YOUR VOICE MATTERS</span>
+                    <h2>How was your experience?</h2>
+                    <p>
+                        Your feedback helps us improve our food, service,
+                        and overall dining experience.
+                    </p>
+                </div>
+            </section>
+
+            <div class="feedback-layout">
+
+                <!-- FEEDBACK FORM -->
+                <section class="feedback-form-card">
+                    <div class="feedback-card-heading">
+                        <div>
+                            <h2>Share your feedback</h2>
+                            <p>Fields marked with * are required.</p>
+                        </div>
+                        <span class="feedback-heading-icon" aria-hidden="true">✎</span>
+                    </div>
+
+                    <div id="feedback-message" class="guest-feedback-message"
+                         role="status" aria-live="polite" hidden></div>
+
+                    <form id="feedback-form">
+                        <div class="feedback-field">
+                            <label>Overall rating <span>*</span></label>
+                            <p class="feedback-field-hint">
+                                Select the number of stars that best describes your experience.
+                            </p>
+
+                            <div class="feedback-stars" role="radiogroup"
+                                 aria-label="Overall rating">
+                                <button type="button" class="feedback-star"
+                                        data-rating="1" role="radio"
+                                        aria-checked="false" aria-label="1 star">★</button>
+                                <button type="button" class="feedback-star"
+                                        data-rating="2" role="radio"
+                                        aria-checked="false" aria-label="2 stars">★</button>
+                                <button type="button" class="feedback-star"
+                                        data-rating="3" role="radio"
+                                        aria-checked="false" aria-label="3 stars">★</button>
+                                <button type="button" class="feedback-star"
+                                        data-rating="4" role="radio"
+                                        aria-checked="false" aria-label="4 stars">★</button>
+                                <button type="button" class="feedback-star"
+                                        data-rating="5" role="radio"
+                                        aria-checked="false" aria-label="5 stars">★</button>
+                            </div>
+
+                            <div id="rating-description" class="rating-description">
+                                Choose a rating
+                            </div>
+                            <input type="hidden" id="rating-value" required>
+                        </div>
+
+                        <div class="feedback-field">
+                            <label for="feedback-order">Related order
+                                <span class="optional-label">(optional)</span>
+                            </label>
+                            <select id="feedback-order">
+                                <option value="">General feedback — no specific order</option>
+                            </select>
+                            <small>
+                                You can select one of your orders if your feedback is about a particular visit.
+                            </small>
+                        </div>
+
+                        <div class="feedback-field">
+                            <label for="feedback-comment">Your comments <span>*</span></label>
+                            <textarea id="feedback-comment" rows="6"
+                                      maxlength="2000" required
+                                      placeholder="What did you enjoy? Is there anything we could improve?"></textarea>
+                            <div class="feedback-character-count">
+                                <span id="comment-count">0</span>/2000 characters
+                            </div>
+                        </div>
+
+                        <div class="feedback-privacy-note">
+                            <span aria-hidden="true">🔒</span>
+                            <p>
+                                Your feedback will be submitted to RestoPOS for the restaurant
+                                team to review.
+                            </p>
+                        </div>
+
+                        <button type="submit" id="submit-feedback"
+                                class="guest-feedback-submit">
+                            <span id="submit-feedback-label">Submit Feedback</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </form>
+                </section>
+
+                <!-- SIDE PANEL -->
+                <aside class="feedback-side-column">
+                    <section class="feedback-info-card">
+                        <div class="feedback-info-icon">⭐</div>
+                        <h3>Help us do better</h3>
+                        <p>
+                            Every review helps our team understand what we're doing well
+                            and where we can improve.
+                        </p>
+
+                        <div class="feedback-rating-guide">
+                            <div><span class="guide-stars">★★★★★</span><span>Excellent</span></div>
+                            <div><span class="guide-stars">★★★★☆</span><span>Very good</span></div>
+                            <div><span class="guide-stars">★★★☆☆</span><span>Good</span></div>
+                            <div><span class="guide-stars">★★☆☆☆</span><span>Needs improvement</span></div>
+                            <div><span class="guide-stars">★☆☆☆☆</span><span>Poor</span></div>
+                        </div>
+                    </section>
+
+                    <section class="feedback-tip-card">
+                        <span class="feedback-tip-icon" aria-hidden="true">💡</span>
+                        <div>
+                            <h3>A helpful tip</h3>
+                            <p>
+                                Tell us about the food, service, cleanliness, or anything
+                                that would make your next visit better.
+                            </p>
+                        </div>
+                    </section>
+
+                    <a class="feedback-back-link" href="order.html">
+                        View My Orders <span aria-hidden="true">→</span>
+                    </a>
+                </aside>
+            </div>
+
+            <footer class="guest-page-footer">
+                Mad Munch Guest Portal · Your dining experience starts here.
+            </footer>
+        </section>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("feedback-form");
+    const ratingInput = document.getElementById("rating-value");
+    const ratingDescription = document.getElementById("rating-description");
+    const stars = [...document.querySelectorAll(".feedback-star")];
+    const commentInput = document.getElementById("feedback-comment");
+    const commentCount = document.getElementById("comment-count");
+    const orderSelect = document.getElementById("feedback-order");
+    const message = document.getElementById("feedback-message");
+    const submitButton = document.getElementById("submit-feedback");
+    const submitLabel = document.getElementById("submit-feedback-label");
+
+    const ratingLabels = {
+        1: "Poor — we're sorry your experience fell short.",
+        2: "Needs improvement",
+        3: "Good",
+        4: "Very good",
+        5: "Excellent — thank you!"
+    };
+
+    let currentRating = 0;
+    let currentUser = null;
+    let currentProfile = null;
+
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = "guest-feedback-message " + type;
+        message.hidden = false;
+        message.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function hideMessage() {
+        message.hidden = true;
+        message.textContent = "";
+        message.className = "guest-feedback-message";
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function moneyDate(value) {
+        if (!value) return "";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "";
+        return date.toLocaleDateString("en-PH", {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        });
+    }
+
+    function setRating(value) {
+        currentRating = Number(value);
+        ratingInput.value = String(currentRating);
+        ratingDescription.textContent = ratingLabels[currentRating] || "Choose a rating";
+
+        stars.forEach(star => {
+            const selected = Number(star.dataset.rating) <= currentRating;
+            star.classList.toggle("selected", selected);
+            star.setAttribute(
+                "aria-checked",
+                Number(star.dataset.rating) === currentRating ? "true" : "false"
+            );
+        });
+
+        hideMessage();
+    }
+
+    stars.forEach(star => {
+        star.addEventListener("click", () => setRating(star.dataset.rating));
+
+        star.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setRating(star.dataset.rating);
+            } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+                event.preventDefault();
+                setRating(Math.min(5, currentRating + 1 || 1));
+            } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+                event.preventDefault();
+                setRating(Math.max(1, currentRating - 1 || 1));
+            }
+        });
+    });
+
+    commentInput.addEventListener("input", () => {
+        commentCount.textContent = commentInput.value.length;
+    });
+
+    commentInput.addEventListener("input", hideMessage);
+    orderSelect.addEventListener("change", hideMessage);
+
+    function updateCartCounts() {
+        let cart = [];
+        try {
+            const parsed = JSON.parse(
+                localStorage.getItem("restopos_guest_cart") || "[]"
+            );
+            if (Array.isArray(parsed)) cart = parsed;
+        } catch (error) {
+            console.warn("Could not read guest cart.", error);
+        }
+
+        const quantity = cart.reduce(
+            (sum, item) => sum + Math.max(0, Number(item.quantity) || 0),
+            0
+        );
+
+        ["sidebar-cart-count", "topbar-cart-count"].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = quantity;
+        });
+    }
+
+    async function loadGuestContext() {
+        if (!window.db) {
+            showMessage(
+                "The database connection is unavailable. Please check your Supabase configuration and reload the page.",
+                "error"
+            );
+            submitButton.disabled = true;
+            return;
+        }
+
+        const { data: sessionData, error: sessionError } =
+            await window.db.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const session = sessionData?.session;
+        if (!session?.user) {
+            window.location.replace("../login.html");
+            return;
+        }
+
+        currentUser = session.user;
+
+        const { data: profile, error: profileError } = await window.db
+            .from("profiles")
+            .select("role, full_name")
+            .eq("id", currentUser.id)
+            .single();
+
+        if (profileError) {
+            console.error("Could not load guest profile:", profileError);
+            throw new Error("We could not verify your account. Please sign in again.");
+        }
+
+        currentProfile = profile;
+
+        if (!["guest", "admin"].includes(profile.role)) {
+            window.location.replace("../login.html");
+            return;
+        }
+
+        await loadGuestOrders();
+    }
+
+    async function loadGuestOrders() {
+        orderSelect.innerHTML =
+            '<option value="">General feedback — no specific order</option>';
+
+        // Only show orders belonging to the authenticated account.
+        const { data, error } = await window.db
+            .from("orders")
+            .select("id, order_number, created_at, status")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false })
+            .limit(30);
+
+        if (error) {
+            // Order selection is optional; the guest can still submit general feedback.
+            console.warn("Could not load guest orders:", error);
+            return;
+        }
+
+        (data || []).forEach(order => {
+            const option = document.createElement("option");
+            option.value = order.id;
+
+            const orderNumber = order.order_number != null
+                ? `Order #${order.order_number}`
+                : "Order";
+
+            const date = moneyDate(order.created_at);
+            const status = order.status ? ` · ${order.status}` : "";
+
+            option.textContent = `${orderNumber}${date ? " · " + date : ""}${status}`;
+            orderSelect.appendChild(option);
+        });
+    }
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        hideMessage();
+
+        if (!window.db || !currentUser) {
+            showMessage("Your session is not ready. Please reload the page and try again.", "error");
+            return;
+        }
+
+        const rating = Number(ratingInput.value);
+        const comment = commentInput.value.trim();
+        const orderId = orderSelect.value || null;
+
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+            showMessage("Please select a star rating before submitting.", "error");
+            return;
+        }
+
+        if (!comment) {
+            showMessage("Please enter a comment before submitting.", "error");
+            commentInput.focus();
+            return;
+        }
+
+        if (comment.length > 2000) {
+            showMessage("Your comment must be 2,000 characters or fewer.", "error");
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitLabel.textContent = "Submitting...";
+
+        try {
+            const customerName =
+                currentProfile?.full_name ||
+                currentUser.user_metadata?.full_name ||
+                currentUser.email ||
+                "Guest";
+
+            const feedbackRecord = {
+                user_id: currentUser.id,
+                order_id: orderId,
+                customer_name: customerName,
+                rating,
+                comment,
+                status: "new"
+            };
+
+            const { error } = await window.db
+                .from("feedback")
+                .insert(feedbackRecord);
+
+            if (error) throw error;
+
+            form.reset();
+            setRating(0);
+            commentCount.textContent = "0";
+            orderSelect.value = "";
+
+            showMessage(
+                "Thank you! Your feedback has been submitted successfully.",
+                "success"
+            );
+
+        } catch (error) {
+            console.error("Feedback submission error:", error);
+
+            console.error("Error details:", {
+                message: error?.message,
+                code: error?.code,
+                details: error?.details,
+                hint: error?.hint,
+                status: error?.status
+            });
+
+            const details = String(error?.message || "").toLowerCase();
+            if (
+                details.includes("row-level security") ||
+                details.includes("permission denied") ||
+                error?.code === "42501"
+            ) {
+                showMessage(
+                    "Your feedback could not be saved because the database denied the request. Please check the feedback table's Row Level Security (RLS) insert policy.",
+                    "error"
+                );
+            } else {
+                showMessage(
+                    "We couldn't submit your feedback. Please check your connection and try again. If the problem continues, check the browser console and Supabase table permissions.",
+                    "error"
+                );
+            }
+        } finally {
+            submitButton.disabled = false;
+            submitLabel.textContent = "Submit Feedback";
+        }
+    });
+
+    updateCartCounts();
+
+    loadGuestContext().catch(error => {
+        console.error("Could not initialize feedback page:", error);
+        showMessage(
+            error.message || "Unable to load your account. Please reload the page and try again.",
+            "error"
+        );
+    });
+});
+</script>
+<script src="../js/branding.js"></script>
+
+<script src="../js/mad-munch-ai.js" defer></script>
+</body>
+</html>

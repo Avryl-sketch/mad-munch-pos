@@ -1,0 +1,808 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RestoPOS | Order Management</title>
+
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/orders.css">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/layout-consistency.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js" defer></script>
+    <link rel="stylesheet" href="css/mad-munch-ai.css">
+</head>
+
+<body data-protected="admin" style="visibility:hidden">
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">🍽</div>
+        <div>
+            <h2>RESTOPOS</h2>
+            <p>Restaurant Management</p>
+        </div>
+    </div>
+
+    <p class="section-label">SWITCH PORTAL</p>
+
+    <div class="portal-switch">
+        <button class="portal-btn active" data-portal="admin" type="button">
+            🖥️ Admin
+        </button>
+        <button class="portal-btn" data-portal="guest" type="button">
+            👤 Guest
+        </button>
+    </div>
+
+    <p class="section-label" id="nav-label">ADMIN NAVIGATION</p>
+
+    <nav class="navigation" id="navigation">
+        <a class="nav-link" href="index.html">
+            <span class="nav-icon">▦</span>
+            <span class="nav-text">Dashboard</span>
+        </a>
+        <a class="nav-link" href="pos.html">
+            <span class="nav-icon">▣</span>
+            <span class="nav-text">Point of Sale</span>
+        </a>
+        <a class="nav-link active" href="orders.html">
+            <span class="nav-icon">☷</span>
+            <span class="nav-text">Order History</span>
+        </a>
+        <a class="nav-link" href="menu.html">
+            <span class="nav-icon">♨</span>
+            <span class="nav-text">Menu Management</span>
+        </a>
+        <a class="nav-link" href="inventory.html">
+            <span class="nav-icon">▤</span>
+            <span class="nav-text">Inventory</span>
+        </a>
+        <a class="nav-link" href="customers.html">
+            <span class="nav-icon">♙</span>
+            <span class="nav-text">Customers</span>
+        </a>
+        <a class="nav-link" href="billing.html">
+            <span class="nav-icon">₱</span>
+            <span class="nav-text">Billing & Payments</span>
+        </a>
+        <a class="nav-link" href="feedback.html">
+            <span class="nav-icon">☆</span>
+            <span class="nav-text">Feedback</span>
+        </a>
+        <a class="nav-link" href="reports.html">
+            <span class="nav-icon">▥</span>
+            <span class="nav-text">Reports</span>
+        </a>
+        <a class="nav-link" href="settings.html">
+            <span class="nav-icon">⚙</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div>● POS Interface</div>
+        <div>Restaurant POS v1.0</div>
+    </div>
+
+</aside>
+
+    <main class="main">
+       
+    <header class="topbar">
+        <div>
+            <h1 class="page-title">Order Management</h1>
+            <p class="page-subtitle">View and manage restaurant orders.</p>
+        </div>
+
+        <div class="topbar-actions">
+            <span class="status" id="connection-status">● Connecting...</span>
+            <div class="avatar">A</div>
+        </div>
+    </header>
+
+
+        <section class="content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Orders</h1>
+                    <p>Track incoming orders and update their progress.</p>
+                </div>
+
+                <button class="primary-btn" id="refresh-btn">
+                    ↻ Refresh Orders
+                </button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <p>Total Orders</p>
+                    <h2 id="total-orders">0</h2>
+                    <small>All database orders</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>Pending</p>
+                    <h2 id="pending-orders">0</h2>
+                    <small>Awaiting confirmation</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>Preparing</p>
+                    <h2 id="preparing-orders">0</h2>
+                    <small>Being prepared</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>Completed</p>
+                    <h2 id="completed-orders">0</h2>
+                    <small>Finished orders</small>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>All Orders</h2>
+                        <p>Review incoming orders and track their progress.</p>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <input
+                        type="search"
+                        id="search-input"
+                        placeholder="Search order ID or customer..."
+                        aria-label="Search orders">
+
+                    <select id="type-filter" aria-label="Filter by order type">
+                        <option value="All">All Order Types</option>
+                        <option value="dine_in">Dine-in</option>
+                        <option value="takeout">Takeout</option>
+                        <option value="delivery">Delivery</option>
+                    </select>
+
+                    <select id="payment-filter" aria-label="Filter by payment">
+                        <option value="All">All Payments</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Unpaid">Pending / Unpaid</option>
+                    </select>
+                </div>
+
+                <div class="tabs" id="status-tabs">
+                    <button class="tab active" data-status="All">All Orders</button>
+                    <button class="tab" data-status="pending">Pending</button>
+                    <button class="tab" data-status="confirmed">Confirmed</button>
+                    <button class="tab" data-status="preparing">Preparing</button>
+                    <button class="tab" data-status="ready">Ready</button>
+                    <button class="tab" data-status="completed">Completed</button>
+                    <button class="tab" data-status="cancelled">Cancelled</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Order Type</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer" id="table-footer">
+                    Showing 0 orders
+                </div>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<!-- ORDER DETAILS MODAL -->
+<div class="modal" id="order-modal">
+    <div class="modal-box">
+        <div class="modal-heading">
+            <h2 id="modal-title">Order Details</h2>
+            <button class="close-btn" id="close-modal" aria-label="Close">
+                &times;
+            </button>
+        </div>
+
+        <div id="order-details"></div>
+
+        <label for="status-update">Update Order Status</label>
+        <select id="status-update">
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="preparing">Preparing</option>
+            <option value="ready">Ready</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
+
+        <label for="payment-update">Payment Status</label>
+        <select id="payment-update">
+            <option value="Unpaid">Unpaid</option>
+            <option value="Paid">Paid</option>
+        </select>
+
+        <div class="modal-actions">
+            <button id="cancel-modal">Close</button>
+            <button class="save-btn" id="save-changes">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const peso = amount => new Intl.NumberFormat("en-PH", {
+    style: "currency",
+    currency: "PHP"
+}).format(Number(amount) || 0);
+
+const $ = id => document.getElementById(id);
+
+let orders = [];
+let activeStatus = "All";
+let selectedOrderId = null;
+let loadingOrders = false;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function prettyStatus(status) {
+    const labels = {
+        pending: "Pending",
+        confirmed: "Confirmed",
+        preparing: "Preparing",
+        ready: "Ready",
+        completed: "Completed",
+        cancelled: "Cancelled",
+        paid: "Paid",
+        failed: "Failed",
+        refunded: "Refunded"
+    };
+
+    return labels[String(status || "").toLowerCase()] ||
+        String(status || "Unknown");
+}
+
+function statusClass(status) {
+    return ({
+        pending: "pending",
+        confirmed: "preparing",
+        preparing: "preparing",
+        ready: "ready",
+        completed: "completed",
+        cancelled: "cancelled"
+    })[String(status || "").toLowerCase()] || "pending";
+}
+
+function orderTypeLabel(type) {
+    return ({
+        dine_in: "Dine-in",
+        takeout: "Takeout",
+        delivery: "Delivery"
+    })[String(type || "").toLowerCase()] || String(type || "Unknown");
+}
+
+function paymentStatusLabel(status) {
+    const value = String(status || "pending").toLowerCase();
+
+    if (value === "paid" || value === "succeeded") return "Paid";
+    if (value === "refunded") return "Refunded";
+    if (value === "failed") return "Failed";
+    if (value === "cancelled") return "Cancelled";
+
+    return "Pending";
+}
+
+function paymentClass(status) {
+    return status === "Paid" ? "payment-paid" :
+        status === "Pending" ? "pending" : "payment-unpaid";
+}
+
+function displayOrderId(order) {
+    return order.order_number != null
+        ? `ORD-${order.order_number}`
+        : String(order.id);
+}
+
+function setConnectionStatus(message, error = false) {
+    const el = $("connection-status");
+    el.textContent = error ? "● Connection Error" : message;
+    el.style.background = error ? "#FCE7E9" : "#E7F6ED";
+    el.style.color = error ? "#B42332" : "#198754";
+}
+
+function showError(message) {
+    console.error(message);
+    alert(message);
+}
+
+async function loadOrders() {
+    if (loadingOrders) return;
+
+    loadingOrders = true;
+    $("refresh-btn").disabled = true;
+    $("refresh-btn").textContent = "Loading...";
+    setConnectionStatus("● Loading...");
+
+    try {
+        if (typeof db === "undefined" || !db) {
+            throw new Error(
+                "Supabase client not found. Check js/config.js."
+            );
+        }
+
+        const [orderResult, itemResult, paymentResult] =
+            await Promise.all([
+                db.from("orders")
+                    .select("*")
+                    .order("created_at", { ascending: false }),
+
+                db.from("order_items")
+                    .select("*"),
+
+                db.from("payments")
+                    .select("*")
+                    .order("created_at", { ascending: false })
+            ]);
+
+        if (orderResult.error) throw orderResult.error;
+        if (itemResult.error) throw itemResult.error;
+        if (paymentResult.error) throw paymentResult.error;
+
+        const itemsByOrder = new Map();
+
+        (itemResult.data || []).forEach(item => {
+            if (!itemsByOrder.has(item.order_id)) {
+                itemsByOrder.set(item.order_id, []);
+            }
+
+            itemsByOrder.get(item.order_id).push({
+                name: item.item_name || "Menu item",
+                quantity: Number(item.quantity) || 0,
+                price: Number(item.unit_price) || 0,
+                lineTotal: Number(item.line_total) || 0
+            });
+        });
+
+        const paymentByOrder = new Map();
+
+        // Payments are newest first; use the newest payment per order.
+        (paymentResult.data || []).forEach(payment => {
+            if (!paymentByOrder.has(payment.order_id)) {
+                paymentByOrder.set(payment.order_id, payment);
+            }
+        });
+
+        orders = (orderResult.data || []).map(row => {
+            const payment = paymentByOrder.get(row.id);
+
+            return {
+                ...row,
+                customer: row.customer_id
+                    ? "Registered Customer"
+                    : "Walk-in Customer",
+                items: itemsByOrder.get(row.id) || [],
+                paymentStatus: paymentStatusLabel(payment?.status),
+                paymentMethod: payment?.payment_method || "—",
+                paymentReference: payment?.reference_number || ""
+            };
+        });
+
+        setConnectionStatus("● Live Database");
+        renderOrders();
+    } catch (error) {
+        console.error("Order loading error:", error);
+        setConnectionStatus("● Connection Error", true);
+
+        showError(
+            "Could not load orders from Supabase.\n\n" +
+            (error.message || "Unknown error") +
+            "\n\nCheck your database permissions and RLS policies."
+        );
+    } finally {
+        loadingOrders = false;
+        $("refresh-btn").disabled = false;
+        $("refresh-btn").textContent = "↻ Refresh Orders";
+    }
+}
+
+function renderStats() {
+    $("total-orders").textContent = orders.length;
+    $("pending-orders").textContent =
+        orders.filter(o => o.status === "pending").length;
+    $("preparing-orders").textContent =
+        orders.filter(o => o.status === "preparing").length;
+    $("completed-orders").textContent =
+        orders.filter(o => o.status === "completed").length;
+
+    const descriptions = document.querySelectorAll(".stat-card small");
+    if (descriptions.length >= 4) {
+        descriptions[0].textContent = "All database orders";
+        descriptions[1].textContent = "Awaiting confirmation";
+        descriptions[2].textContent = "Being prepared";
+        descriptions[3].textContent = "Finished orders";
+    }
+}
+
+function renderOrders() {
+    const query = $("search-input").value.trim().toLowerCase();
+    const type = $("type-filter").value;
+    const paymentFilter = $("payment-filter").value;
+
+    const filtered = orders.filter(order => {
+        const id = displayOrderId(order).toLowerCase();
+        const uuid = String(order.id || "").toLowerCase();
+
+        const matchesSearch =
+            id.includes(query) ||
+            uuid.includes(query) ||
+            order.customer.toLowerCase().includes(query);
+
+        const matchesStatus =
+            activeStatus === "All" || order.status === activeStatus;
+
+        const matchesType =
+            type === "All" || order.order_type === type;
+
+        const payment = order.paymentStatus;
+        const matchesPayment =
+            paymentFilter === "All" ||
+            (paymentFilter === "Paid" && payment === "Paid") ||
+            (paymentFilter === "Unpaid" &&
+                ["Pending", "Failed", "Cancelled"].includes(payment));
+
+        return matchesSearch && matchesStatus &&
+            matchesType && matchesPayment;
+    });
+
+    const body = $("orders-body");
+
+    if (!filtered.length) {
+        body.innerHTML = `
+            <tr><td colspan="7">
+                <div class="empty-state">
+                    ${orders.length
+                        ? "No orders match your filters."
+                        : "No orders found in the database."}
+                </div>
+            </td></tr>`;
+    } else {
+        body.innerHTML = filtered.map(order => `
+            <tr>
+                <td>
+                    <span class="order-id">
+                        ${escapeHTML(displayOrderId(order))}
+                    </span>
+                    <div class="subtext" style="margin-top:5px">
+                        ${order.created_at
+                            ? escapeHTML(new Date(order.created_at)
+                                .toLocaleString("en-PH"))
+                            : "—"}
+                    </div>
+                </td>
+                <td>
+                    <div class="customer-name">
+                        ${escapeHTML(order.customer)}
+                    </div>
+                    <div class="subtext">
+                        ${order.items.length} item type(s)
+                    </div>
+                </td>
+                <td>${escapeHTML(orderTypeLabel(order.order_type))}</td>
+                <td class="amount">${peso(order.total)}</td>
+                <td>
+                    <span class="${paymentClass(order.paymentStatus)}">
+                        ${escapeHTML(order.paymentStatus)}
+                    </span>
+                    <div class="subtext" style="margin-top:5px">
+                        ${escapeHTML(order.paymentMethod)}
+                    </div>
+                </td>
+                <td>
+                    <span class="badge ${statusClass(order.status)}">
+                        ${escapeHTML(prettyStatus(order.status))}
+                    </span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="action-btn"
+                            data-view-order="${escapeHTML(order.id)}">
+                            View / Edit
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    $("table-footer").textContent =
+        `Showing ${filtered.length} of ${orders.length} database orders`;
+
+    renderStats();
+}
+
+function openOrder(id) {
+    const order = orders.find(o => o.id === id);
+    if (!order) return;
+
+    selectedOrderId = id;
+    $("modal-title").textContent = "Order " + displayOrderId(order);
+
+    const itemRows = order.items.length
+        ? order.items.map(item => `
+            <div class="detail-row">
+                <span>${item.quantity} × ${escapeHTML(item.name)}</span>
+                <strong>${peso(item.lineTotal)}</strong>
+            </div>
+        `).join("")
+        : `<div class="detail-row"><span>No items found.</span></div>`;
+
+    const taxRate = Number(order.tax_rate);
+    const taxLabel = Number.isFinite(taxRate)
+        ? `${(taxRate * 100).toFixed(0)}%`
+        : "12%";
+
+    $("order-details").innerHTML = `
+        <div class="detail-row">
+            <span>Order Number</span>
+            <strong>${escapeHTML(displayOrderId(order))}</strong>
+        </div>
+        <div class="detail-row">
+            <span>Customer</span>
+            <strong>${escapeHTML(order.customer)}</strong>
+        </div>
+        <div class="detail-row">
+            <span>Order Type</span>
+            <strong>${escapeHTML(orderTypeLabel(order.order_type))}</strong>
+        </div>
+        <div class="detail-row">
+            <span>Notes</span>
+            <strong>${escapeHTML(order.notes || "—")}</strong>
+        </div>
+        <div class="detail-row">
+            <span>Date</span>
+            <strong>${order.created_at
+                ? escapeHTML(new Date(order.created_at)
+                    .toLocaleString("en-PH"))
+                : "—"}</strong>
+        </div>
+        <div style="margin-top:16px;font-weight:bold;font-size:12px">
+            Order Items
+        </div>
+        ${itemRows}
+        <div class="detail-row">
+            <span>Subtotal</span>
+            <strong>${peso(order.subtotal)}</strong>
+        </div>
+        <div class="detail-row">
+            <span>Tax (${taxLabel})</span>
+            <strong>${peso(order.tax_amount)}</strong>
+        </div>
+        <div class="detail-row" style="font-size:15px">
+            <strong>Total</strong>
+            <strong>${peso(order.total)}</strong>
+        </div>
+        <div class="detail-row">
+            <span>Payment Method</span>
+            <strong>${escapeHTML(order.paymentMethod)}</strong>
+        </div>
+        <div class="detail-row">
+            <span>Payment Status</span>
+            <strong>${escapeHTML(order.paymentStatus)}</strong>
+        </div>
+        ${order.paymentReference ? `
+            <div class="detail-row">
+                <span>Payment Reference</span>
+                <strong>${escapeHTML(order.paymentReference)}</strong>
+            </div>` : ""}
+    `;
+
+    $("status-update").value = order.status || "pending";
+    $("payment-update").innerHTML = `
+        <option>${escapeHTML(order.paymentStatus)}</option>`;
+    $("payment-update").disabled = true;
+
+    $("order-modal").classList.add("open");
+}
+
+function closeModal() {
+    $("order-modal").classList.remove("open");
+    selectedOrderId = null;
+}
+
+async function saveOrderStatus() {
+    if (!selectedOrderId) return;
+
+    const order = orders.find(o => o.id === selectedOrderId);
+    if (!order) return;
+
+    const newStatus = $("status-update").value;
+    const allowed = [
+        "pending", "confirmed", "preparing",
+        "ready", "completed", "cancelled"
+    ];
+
+    if (!allowed.includes(newStatus)) {
+        showError("Invalid order status.");
+        return;
+    }
+
+    if (newStatus === order.status) {
+        closeModal();
+        return;
+    }
+
+    const button = $("save-changes");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+        const { data, error } = await db
+            .from("orders")
+            .update({ status: newStatus })
+            .eq("id", order.id)
+            .select("id,status")
+            .single();
+
+        if (error) throw error;
+        if (!data) throw new Error("No order was updated.");
+
+        order.status = data.status;
+        closeModal();
+        renderOrders();
+        alert("Order status updated successfully.");
+    } catch (error) {
+        console.error("Status update error:", error);
+        showError(
+            "Could not update order status.\n\n" +
+            (error.message || "Unknown error") +
+            "\n\nCheck your Supabase admin UPDATE policy."
+        );
+    } finally {
+        button.disabled = false;
+        button.textContent = "Save Changes";
+    }
+}
+
+/* Modal controls */
+$("orders-body").addEventListener("click", event => {
+    const button = event.target.closest("[data-view-order]");
+    if (button) openOrder(button.dataset.viewOrder);
+});
+
+$("save-changes").addEventListener("click", saveOrderStatus);
+$("close-modal").addEventListener("click", closeModal);
+$("cancel-modal").addEventListener("click", closeModal);
+
+$("order-modal").addEventListener("click", event => {
+    if (event.target.id === "order-modal") closeModal();
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeModal();
+});
+
+/* Filters */
+$("search-input").addEventListener("input", renderOrders);
+$("type-filter").addEventListener("change", renderOrders);
+$("payment-filter").addEventListener("change", renderOrders);
+
+$("status-tabs").addEventListener("click", event => {
+    const button = event.target.closest("[data-status]");
+    if (!button) return;
+
+    activeStatus = button.dataset.status;
+
+    document.querySelectorAll("#status-tabs .tab").forEach(tab => {
+        tab.classList.toggle("active", tab === button);
+    });
+
+    renderOrders();
+});
+
+$("refresh-btn").addEventListener("click", loadOrders);
+
+/* Sidebar navigation — matched with index.html */
+const menus = {
+    admin: [
+        { label: "Dashboard", icon: "▦", url: "index.html" },
+        { label: "Point of Sale", icon: "▣", url: "pos.html" },
+        { label: "Order History", icon: "☷", url: "orders.html" },
+        { label: "Menu Management", icon: "♨", url: "menu.html" },
+        { label: "Inventory", icon: "▤", url: "inventory.html" },
+        { label: "Customers", icon: "♙", url: "customers.html" },
+        { label: "Billing & Payments", icon: "₱", url: "billing.html" },
+        { label: "Feedback", icon: "☆", url: "feedback.html" },
+        { label: "Reports", icon: "▥", url: "reports.html" },
+        { label: "Settings", icon: "⚙", url: "settings.html" }
+    ],
+
+    guest: [
+        { label: "Home", icon: "⌂", url: "guest/home.html" },
+        { label: "Food Menu", icon: "🍽", url: "guest/food-menu.html" },
+        { label: "My Cart", icon: "🛒", url: "guest/cart.html" },
+        { label: "My Orders", icon: "☷", url: "guest/my-orders.html" },
+        { label: "My Bill", icon: "▤", url: "guest/my-bill.html" },
+        { label: "Payments", icon: "₱", url: "guest/payments.html" },
+        { label: "Feedback", icon: "✉", url: "guest/feedback.html" },
+        { label: "My Account", icon: "♙", url: "guest/account.html" }
+    ]
+};
+
+let currentPortal = "admin";
+
+function renderNavigation() {
+    const navigation = $("navigation");
+
+    navigation.innerHTML = menus[currentPortal].map(item => `
+        <button
+            type="button"
+            class="nav-link ${item.url === "orders.html" && currentPortal === "admin" ? "active" : ""}"
+            data-url="${item.url}"
+        >
+            <span class="nav-icon">${item.icon}</span>
+            <span class="nav-text">${item.label}</span>
+        </button>
+    `).join("");
+
+    $("nav-label").textContent = currentPortal === "admin"
+        ? "ADMIN NAVIGATION"
+        : "GUEST NAVIGATION";
+
+    document.querySelectorAll(".portal-btn").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.portal === currentPortal
+        );
+    });
+}
+
+$("navigation").addEventListener("click", event => {
+    const button = event.target.closest("[data-url]");
+    if (button) window.location.href = button.dataset.url;
+});
+
+document.querySelectorAll(".portal-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        window.location.href = button.dataset.portal === "guest"
+            ? "guest/home.html"
+            : "index.html";
+    });
+});
+
+/* Initialize */
+renderNavigation();
+renderStats();
+loadOrders();
+</script>
+<script src="js/branding.js"></script>
+
+<script src="js/mad-munch-ai.js" defer></script>
+</body>
+</html>

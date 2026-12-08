@@ -1,0 +1,12 @@
+{
+  "name": "mad-munch-ai-local-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Ollama backend for the Mad Munch website chatbot",
+  "scripts": {
+    "start": "node ai-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mad Munch | Guest Home</title>
+
+    <!-- Shared RestoPOS styles -->
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/guest.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/menu-images.js"></script>
+    <script src="../js/guest-auth.js" defer></script>
+    <link rel="stylesheet" href="../css/mad-munch-ai.css">
+</head>
+
+<body>
+<div class="app guest-app">
+
+    <!-- GUEST SIDEBAR -->
+    <aside class="sidebar">
+
+<a class="brand" href="home.html">
+    <div class="brand-icon">
+        <img src="../assets/mad-munch-logo.jpg" alt="Mad Munch logo">
+    </div>
+
+    <div class="brand-text">
+        <h2>MAD MUNCH</h2>
+        <p>Restaurant Management</p>
+    </div>
+</a>
+
+        <p class="section-label">SWITCH PORTAL</p>
+
+        
+        <div class="portal-switch">
+             <a class="portal-btn"
+                href="../index.html">
+                🖥️ Admin
+             </a>
+
+             <a class="portal-btn active"
+                href="home.html"
+                aria-current="page">
+                👤 Guest
+            </a>
+        </div>
+
+
+        <p class="section-label">GUEST NAVIGATION</p>
+
+        <nav class="navigation" aria-label="Guest navigation">
+            <a class="nav-link active" href="home.html" aria-current="page">
+                <span class="nav-icon">⌂</span>
+                <span class="nav-text">Home</span>
+            </a>
+
+            <a class="nav-link" href="menu.html">
+                <span class="nav-icon">🍽</span>
+                <span class="nav-text">Food Menu</span>
+            </a>
+
+            <a class="nav-link" href="cart.html">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-text">My Cart</span>
+                <span class="guest-cart-count" id="sidebar-cart-count">0</span>
+            </a>
+
+            <a class="nav-link" href="order.html">
+                <span class="nav-icon">☷</span>
+                <span class="nav-text">My Orders</span>
+            </a>
+
+            <a class="nav-link" href="my-bill.html">
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">My Bill</span>
+            </a>
+
+            <a class="nav-link" href="feedback.html">
+                <span class="nav-icon">✉</span>
+                <span class="nav-text">Feedback</span>
+            </a>
+
+            <a class="nav-link" href="account.html">
+                <span class="nav-icon">♙</span>
+                <span class="nav-text">My Account</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div>● Guest Portal</div>
+            <div>Restaurant Management</div>
+            <div>RestoPOS v1.0</div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Home</h1>
+                <p class="page-subtitle">
+                    Discover delicious food and place your order.
+                </p>
+            </div>
+
+            <div class="guest-topbar-actions">
+                <a class="guest-cart-button" href="cart.html">
+                    <span>🛒</span>
+                    <span>My Cart</span>
+                    <span class="guest-cart-count" id="topbar-cart-count">0</span>
+                </a>
+
+                <a class="guest-account-button" href="account.html"
+                   aria-label="My Account">
+                    ♙
+                </a>
+            </div>
+        </header>
+
+        <section class="content guest-content">
+
+            <!-- WELCOME BANNER -->
+            <section class="guest-welcome">
+                <div class="guest-welcome-copy">
+                    <span class="guest-eyebrow">WELCOME TO MAD MUNCH</span>
+
+                    <h2>Good food, great moments.</h2>
+
+                    <p>
+                        Explore our menu, find your favorites, and enjoy
+                        a convenient ordering experience.
+                    </p>
+
+                    <a class="guest-primary-button" href="menu.html">
+                        Explore Our Menu
+                        <span>→</span>
+                    </a>
+                </div>
+
+                <div class="guest-welcome-art" aria-hidden="true">
+                    <span class="guest-art-circle"></span>
+                    <span class="guest-art-emoji">🍽️</span>
+                    <span class="guest-art-small">GOOD FOOD<br>GOOD MOOD</span>
+                </div>
+            </section>
+
+            <!-- QUICK INFORMATION -->
+            <section class="guest-intro-row">
+                <div>
+                    <h2 class="guest-section-title">Your dining experience</h2>
+                    <p class="guest-section-subtitle">
+                        Everything you need, all in one place.
+                    </p>
+                </div>
+            </section>
+
+            <section class="guest-shortcuts">
+
+                <a class="guest-shortcut-card" href="menu.html">
+                    <span class="guest-shortcut-icon orange">🍴</span>
+                    <span class="guest-shortcut-text">
+                        <strong>Browse Menu</strong>
+                        <small>Discover our food selection</small>
+                    </span>
+                    <span class="guest-shortcut-arrow">→</span>
+                </a>
+
+                <a class="guest-shortcut-card" href="order.html">
+                    <span class="guest-shortcut-icon blue">☷</span>
+                    <span class="guest-shortcut-text">
+                        <strong>Track My Orders</strong>
+                        <small>Check your order status</small>
+                    </span>
+                    <span class="guest-shortcut-arrow">→</span>
+                </a>
+
+                <a class="guest-shortcut-card" href="account.html">
+                    <span class="guest-shortcut-icon green">♙</span>
+                    <span class="guest-shortcut-text">
+                        <strong>My Account</strong>
+                        <small>Manage your information</small>
+                    </span>
+                    <span class="guest-shortcut-arrow">→</span>
+                </a>
+
+            </section>
+
+            
+            <!-- MENU PREVIEW — LOADED FROM SUPABASE -->
+            <section class="guest-menu-section" id="featured-menu">
+
+                <div class="guest-section-heading">
+                    <div>
+                        <h2 class="guest-section-title">Popular Choices</h2>
+                        <p class="guest-section-subtitle">
+                            A preview of items you can order.
+                        </p>
+                    </div>
+
+                    <a class="guest-text-link" href="menu.html">
+                        View Full Menu →
+                    </a>
+                </div>
+
+                <div class="guest-menu-notice" id="menu-notice" role="status">
+                    Loading menu items...
+                </div>
+
+                <div class="guest-food-grid" id="guest-featured-food-grid">
+                    <!-- Food cards will be generated from Supabase -->
+                </div>
+
+            </section>
+
+
+            <!-- BOTTOM INFORMATION -->
+            <section class="guest-bottom-banner">
+                <div>
+                    <h2>Ready to order?</h2>
+                    <p>Browse the menu and find something you'll love.</p>
+                </div>
+
+                <a class="guest-primary-button" href="menu.html">
+                    Start Ordering →
+                </a>
+            </section>
+
+            <footer class="guest-page-footer">
+                Mad Munch Guest Portal · Your dining experience starts here.
+            </footer>
+
+        </section>
+    </main>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const notice = document.getElementById("menu-notice");
+    const grid = document.getElementById("guest-featured-food-grid");
+
+    const money = (amount) =>
+        new Intl.NumberFormat("en-PH", {
+            style: "currency",
+            currency: "PHP"
+        }).format(Number(amount) || 0);
+
+    const escapeHTML = (value) =>
+        String(value ?? "").replace(/[&<>"']/g, (character) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+
+    function foodEmoji(category = "", name = "") {
+        const text = `${category} ${name}`.toLowerCase();
+
+        if (text.includes("burger")) return "🍔";
+        if (text.includes("pizza")) return "🍕";
+        if (text.includes("drink") || text.includes("beverage")) return "🥤";
+        if (text.includes("dessert") || text.includes("cake")) return "🍰";
+        if (text.includes("pasta")) return "🍝";
+        if (text.includes("chicken")) return "🍗";
+        if (text.includes("rice") || text.includes("meal")) return "🍱";
+
+        return "🍽️";
+    }
+
+    function renderFood(item, index) {
+        const colors = [
+            "food-orange",
+            "food-yellow",
+            "food-red",
+            "food-blue"
+        ];
+
+        const sharedPhoto = window.MadMunchImages?.resolve(item) || item.image_url || "";
+        const image = sharedPhoto
+            ? `<img
+                   src="${escapeHTML(sharedPhoto)}"
+                   alt="${escapeHTML(item.name)}"
+                   loading="lazy"
+                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+               >
+               <span class="guest-food-fallback" style="display:none">
+                   ${foodEmoji(item.category, item.name)}
+               </span>`
+            : `<span>${foodEmoji(item.category, item.name)}</span>`;
+
+        return `
+            <article class="guest-food-card">
+                <div class="guest-food-image ${colors[index % colors.length]}">
+                    ${image}
+                </div>
+
+                <div class="guest-food-details">
+                    <span class="guest-food-category">
+                        ${escapeHTML(item.category || "MENU")}
+                    </span>
+
+                    <h3>${escapeHTML(item.name)}</h3>
+
+                    <p>
+                        ${escapeHTML(
+                            item.description || "A delicious choice for you."
+                        )}
+                    </p>
+
+                    <div class="guest-food-bottom">
+                        <strong>${money(item.price)}</strong>
+                        <a
+                            href="menu.html"
+                            class="guest-add-button"
+                            aria-label="View ${escapeHTML(item.name)} in the full menu"
+                        >+</a>
+                    </div>
+                </div>
+            </article>
+        `;
+    }
+
+    async function loadFeaturedMenu() {
+        if (!notice || !grid) return;
+
+        if (typeof db === "undefined" || !db) {
+            notice.textContent =
+                "The database client is unavailable. Please check js/config.js.";
+            return;
+        }
+
+        notice.textContent = "Loading menu items...";
+        grid.innerHTML = "";
+
+        try {
+            const { data, error } = await db
+                .from("menu_items")
+                .select("id, name, description, category, price, image_url, is_available")
+                .eq("is_available", true)
+                .order("name", { ascending: true });
+
+            if (error) throw error;
+
+            if (!data || data.length === 0) {
+                notice.textContent =
+                    "There are currently no available menu items.";
+                return;
+            }
+
+            const featured = data.slice(0, 4);
+
+            grid.innerHTML = featured
+                .map((item, index) => renderFood(item, index))
+                .join("");
+
+            notice.textContent =
+                `Showing ${featured.length} popular item${featured.length === 1 ? "" : "s"} from the available menu.`;
+
+        } catch (error) {
+            console.error("Unable to load Guest Home menu:", error);
+
+            notice.textContent =
+                "We couldn't load the menu. Check your database connection and menu_items permissions, then refresh the page.";
+        }
+    }
+
+    loadFeaturedMenu();
+});
+</script>
+<script src="../js/branding.js"></script>
+
+<script src="../js/mad-munch-ai.js" defer></script>
+</body>
+</html>

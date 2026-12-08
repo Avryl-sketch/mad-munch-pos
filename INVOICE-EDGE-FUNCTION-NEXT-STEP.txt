@@ -1,0 +1,17 @@
+INVOICE EMAIL SERVER-SIDE REQUIREMENT
+
+Guest Checkout now invokes the existing `send-paid-invoice` Supabase Edge Function after
+`create_pos_order` confirms the order was created. The request includes `order_id` and
+`trigger: "guest_checkout"`.
+
+The existing deployed Edge Function was not included in the supplied project ZIP. Its
+current source must be reviewed and updated to:
+- authorize the signed-in guest who owns the order (and preserve any existing admin authorization);
+- allow invoice generation for a newly created unpaid order when trigger is guest_checkout;
+- use the guest's registered email from trusted Supabase profile/auth data, not a browser-supplied email;
+- create/check invoice_email_logs idempotently so retries cannot send duplicates;
+- preserve the existing Google Apps Script authentication secret and existing PDF/email format.
+
+Admin Billing no longer invokes the invoice function when payment is recorded, avoiding a
+second invoice email. Upload the exact deployed `send-paid-invoice` Edge Function source to
+finish and validate this server-side part. Do not paste secrets into chat; redact them first.

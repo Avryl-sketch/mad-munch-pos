@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mad Munch | My Orders</title>
+
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/guest.css">
+    <link rel="stylesheet" href="../css/guestorder.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/guest-auth.js" defer></script>
+    <link rel="stylesheet" href="../css/mad-munch-ai.css">
+</head>
+
+<body>
+<div class="app guest-app">
+
+    <!-- GUEST SIDEBAR -->
+    <aside class="sidebar">
+<a class="brand" href="home.html">
+    <div class="brand-icon">
+        <img src="../assets/mad-munch-logo.jpg" alt="Mad Munch logo">
+    </div>
+
+    <div class="brand-text">
+        <h2>MAD MUNCH</h2>
+        <p>Restaurant Management</p>
+    </div>
+</a>
+
+        <p class="section-label">SWITCH PORTAL</p>
+
+        <div class="portal-switch">
+            <a class="portal-btn" href="../index.html">🖥️ Admin</a>
+            <a class="portal-btn active" href="home.html">👤 Guest</a>
+        </div>
+
+        <p class="section-label">GUEST NAVIGATION</p>
+
+        <nav class="navigation" aria-label="Guest navigation">
+            <a class="nav-link" href="home.html">
+                <span class="nav-icon">⌂</span>
+                <span class="nav-text">Home</span>
+            </a>
+
+            <a class="nav-link" href="menu.html">
+                <span class="nav-icon">🍽</span>
+                <span class="nav-text">Food Menu</span>
+            </a>
+
+            <a class="nav-link" href="cart.html">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-text">My Cart</span>
+                <span class="guest-cart-count" id="sidebar-cart-count">0</span>
+            </a>
+
+            <a class="nav-link active" href="order.html" aria-current="page">
+                <span class="nav-icon">☷</span>
+                <span class="nav-text">My Orders</span>
+            </a>
+
+            <a class="nav-link" href="my-bill.html">
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">My Bill</span>
+            </a>
+
+            <a class="nav-link" href="feedback.html">
+                <span class="nav-icon">✉</span>
+                <span class="nav-text">Feedback</span>
+            </a>
+
+            <a class="nav-link" href="account.html">
+                <span class="nav-icon">♙</span>
+                <span class="nav-text">My Account</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div>● Guest Portal</div>
+            <div>Restaurant Management</div>
+            <div>RestoPOS v1.0</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">My Orders</h1>
+                <p class="page-subtitle">
+                    View your order history and track order status.
+                </p>
+            </div>
+
+            <div class="guest-topbar-actions">
+                <a class="guest-cart-button" href="cart.html">
+                    <span>🛒</span>
+                    <span>My Cart</span>
+                    <span class="guest-cart-count" id="topbar-cart-count">0</span>
+                </a>
+
+                <a class="guest-account-button"
+                   href="account.html"
+                   aria-label="My Account">♙</a>
+            </div>
+        </header>
+
+        <section class="content guest-content guest-orders-content">
+
+            <!-- PAGE INTRO -->
+            <section class="orders-page-intro">
+                <div>
+                    <span class="orders-eyebrow">YOUR DINING ACTIVITY</span>
+                    <h2>Every order, all in one place.</h2>
+                    <p>
+                        Check your order details, review purchased items,
+                        and see the latest status of your orders.
+                    </p>
+                </div>
+
+                <a class="guest-primary-button" href="menu.html">
+                    + Place an Order
+                </a>
+            </section>
+
+            <!-- SUMMARY CARDS -->
+            <section class="orders-summary" aria-label="Order summary">
+
+                <article class="orders-summary-card">
+                    <div class="orders-summary-icon orange">☷</div>
+                    <div>
+                        <p>Total Orders</p>
+                        <h3 id="summary-total">—</h3>
+                        <span>All your orders</span>
+                    </div>
+                </article>
+
+                <article class="orders-summary-card">
+                    <div class="orders-summary-icon blue">◷</div>
+                    <div>
+                        <p>In Progress</p>
+                        <h3 id="summary-progress">—</h3>
+                        <span>Pending or preparing</span>
+                    </div>
+                </article>
+
+                <article class="orders-summary-card">
+                    <div class="orders-summary-icon green">✓</div>
+                    <div>
+                        <p>Completed</p>
+                        <h3 id="summary-completed">—</h3>
+                        <span>Finished orders</span>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- ORDER HISTORY -->
+            <section class="orders-history-section">
+
+                <div class="orders-section-heading">
+                    <div>
+                        <h2>Order History</h2>
+                        <p>Review your previous and current orders.</p>
+                    </div>
+
+                    <button type="button"
+                            class="orders-refresh-button"
+                            id="refresh-orders">
+                        ↻ Refresh
+                    </button>
+                </div>
+
+                <!-- FILTERS -->
+                <div class="orders-toolbar">
+                    <label class="orders-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input type="search"
+                               id="order-search"
+                               placeholder="Search order number..."
+                               aria-label="Search orders">
+                    </label>
+
+                    <label class="orders-filter">
+                        <span>Status</span>
+                        <select id="status-filter">
+                            <option value="all">All Orders</option>
+                            <option value="pending">Pending</option>
+                            <option value="preparing">Preparing</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="orders-message" id="orders-message" role="status">
+                    Loading your orders...
+                </div>
+
+                <div class="orders-list" id="orders-list"></div>
+
+            </section>
+
+            <!-- ORDER DETAILS MODAL -->
+            <div class="order-modal" id="order-modal" hidden>
+                <div class="order-modal-backdrop" data-close-modal></div>
+
+                <section class="order-modal-panel"
+                         role="dialog"
+                         aria-modal="true"
+                         aria-labelledby="modal-title">
+
+                    <header class="order-modal-header">
+                        <div>
+                            <span class="orders-eyebrow">ORDER DETAILS</span>
+                            <h2 id="modal-title">Order details</h2>
+                        </div>
+
+                        <button type="button"
+                                class="order-modal-close"
+                                data-close-modal
+                                aria-label="Close order details">×</button>
+                    </header>
+
+                    <div id="modal-order-content">
+                        Loading order details...
+                    </div>
+
+                </section>
+            </div>
+
+            <footer class="guest-page-footer">
+                Mad Munch Guest Portal · Your dining experience starts here.
+            </footer>
+
+        </section>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const dbClient = window.db || window.supabaseClient;
+
+    const ordersList = document.getElementById("orders-list");
+    const message = document.getElementById("orders-message");
+    const searchInput = document.getElementById("order-search");
+    const statusFilter = document.getElementById("status-filter");
+    const refreshButton = document.getElementById("refresh-orders");
+    const modal = document.getElementById("order-modal");
+    const modalContent = document.getElementById("modal-order-content");
+
+    const CART_KEY = "restopos_guest_cart";
+
+    let allOrders = [];
+    let currentUserId = null;
+    let customerId = null;
+
+    const money = value => new Intl.NumberFormat("en-PH", {
+        style: "currency",
+        currency: "PHP"
+    }).format(Number(value) || 0);
+
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+    function formatDate(value) {
+        if (!value) return "Date unavailable";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "Date unavailable";
+
+        return new Intl.DateTimeFormat("en-PH", {
+            dateStyle: "medium",
+            timeStyle: "short"
+        }).format(date);
+    }
+
+    function normalizeStatus(status) {
+        const value = String(status || "pending")
+            .trim()
+            .toLowerCase()
+            .replace(/[\s-]+/g, "_");
+
+        if (["completed", "complete", "served", "delivered"].includes(value)) {
+            return "completed";
+        }
+
+        if (["cancelled", "canceled", "rejected"].includes(value)) {
+            return "cancelled";
+        }
+
+        if (["preparing", "processing", "in_progress", "ready"].includes(value)) {
+            return "preparing";
+        }
+
+        return value || "pending";
+    }
+
+    function statusLabel(status) {
+        const normalized = normalizeStatus(status);
+
+        const labels = {
+            pending: "Pending",
+            preparing: "Preparing",
+            completed: "Completed",
+            cancelled: "Cancelled"
+        };
+
+        return labels[normalized] ||
+            normalized.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+    }
+
+    function orderNumber(order) {
+        return order.order_number != null && String(order.order_number).trim()
+            ? String(order.order_number)
+            : String(order.id || "").slice(0, 8).toUpperCase();
+    }
+
+    function orderTypeLabel(type) {
+        const labels = {
+            dine_in: "Dine-in",
+            takeout: "Takeout",
+            delivery: "Delivery"
+        };
+
+        return labels[String(type || "").toLowerCase()] || "Order";
+    }
+
+    function getCart() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function updateCartCounts() {
+        const quantity = getCart().reduce(
+            (sum, item) => sum + Math.max(0, Number(item.quantity) || 0),
+            0
+        );
+
+        ["sidebar-cart-count", "topbar-cart-count"].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = quantity;
+        });
+    }
+
+    function updateSummary() {
+        document.getElementById("summary-total").textContent = allOrders.length;
+
+        document.getElementById("summary-progress").textContent =
+            allOrders.filter(order =>
+                ["pending", "preparing"].includes(normalizeStatus(order.status))
+            ).length;
+
+        document.getElementById("summary-completed").textContent =
+            allOrders.filter(order =>
+                normalizeStatus(order.status) === "completed"
+            ).length;
+    }
+
+    function renderOrders() {
+        const term = searchInput.value.trim().toLowerCase();
+        const status = statusFilter.value;
+
+        const filtered = allOrders.filter(order => {
+            const matchesSearch = orderNumber(order).toLowerCase().includes(term);
+            const matchesStatus = status === "all" ||
+                normalizeStatus(order.status) === status;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        if (!filtered.length) {
+            ordersList.innerHTML = "";
+
+            message.hidden = false;
+            message.innerHTML = allOrders.length
+                ? `<div class="orders-empty">
+                       <span class="orders-empty-icon">⌕</span>
+                       <h3>No matching orders</h3>
+                       <p>Try a different order number or status filter.</p>
+                   </div>`
+                : `<div class="orders-empty">
+                       <span class="orders-empty-icon">☷</span>
+                       <h3>You haven't placed an order yet</h3>
+                       <p>Your orders will appear here after you place an order.</p>
+                       <a class="guest-primary-button" href="menu.html">
+                           Browse Food Menu →
+                       </a>
+                   </div>`;
+
+            return;
+        }
+
+        message.hidden = true;
+
+        ordersList.innerHTML = filtered.map(order => {
+            const status = normalizeStatus(order.status);
+            const total = money(order.total);
+
+            return `
+                <article class="order-card">
+                    <div class="order-card-top">
+                        <div class="order-number-block">
+                            <span class="order-card-label">ORDER NUMBER</span>
+                            <h3>#${escapeHTML(orderNumber(order))}</h3>
+                            <p>${escapeHTML(formatDate(order.created_at))}</p>
+                        </div>
+
+                        <span class="order-status status-${escapeHTML(status)}">
+                            <span class="status-dot"></span>
+                            ${escapeHTML(statusLabel(status))}
+                        </span>
+                    </div>
+
+                    <div class="order-card-info">
+                        <div>
+                            <span>Order Type</span>
+                            <strong>${escapeHTML(orderTypeLabel(order.order_type))}</strong>
+                        </div>
+
+                        <div>
+                            <span>Subtotal</span>
+                            <strong>${money(order.subtotal)}</strong>
+                        </div>
+
+                        <div>
+                            <span>Tax</span>
+                            <strong>${money(order.tax_amount)}</strong>
+                        </div>
+
+                        <div class="order-total">
+                            <span>Total Amount</span>
+                            <strong>${total}</strong>
+                        </div>
+                    </div>
+
+                    <div class="order-card-bottom">
+                        <span class="order-card-id">
+                            ${escapeHTML(String(order.id || "").slice(0, 8).toUpperCase())}
+                        </span>
+
+                        <button type="button"
+                                class="order-details-button"
+                                data-order-id="${escapeHTML(order.id)}">
+                            View Details <span>→</span>
+                        </button>
+                    </div>
+                </article>
+            `;
+        }).join("");
+    }
+
+    async function getCustomerId() {
+        const { data, error } = await dbClient
+            .from("customers")
+            .select("id")
+            .eq("user_id", currentUserId)
+            .maybeSingle();
+
+        if (error) {
+            console.warn("Unable to look up customer record:", error.message);
+            return null;
+        }
+
+        return data?.id || null;
+    }
+
+    async function loadOrders() {
+        if (!dbClient) {
+            message.hidden = false;
+            message.textContent =
+                "Supabase is not initialized. Check js/config.js.";
+            return;
+        }
+
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Loading...";
+        message.hidden = false;
+        message.textContent = "Loading your orders...";
+
+        try {
+            const { data: sessionData, error: sessionError } =
+                await dbClient.auth.getSession();
+
+            if (sessionError) throw sessionError;
+
+            const session = sessionData?.session;
+
+            if (!session) {
+                window.location.replace("../login.html");
+                return;
+            }
+
+            currentUserId = session.user.id;
+            customerId = await getCustomerId();
+
+            // user_id is the primary ownership field because some orders
+            // have customer_id set to NULL.
+            const { data, error } = await dbClient
+                .from("orders")
+                .select("id, order_number, customer_id, user_id, order_type, status, subtotal, tax_rate, tax_amount, total, created_at")
+                .eq("user_id", currentUserId)
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            allOrders = data || [];
+
+            // If customer-linked orders exist but are not linked to user_id,
+            // include those only for the current user's customer record.
+            if (customerId) {
+                const knownIds = new Set(allOrders.map(order => String(order.id)));
+
+                const { data: customerOrders, error: customerOrdersError } =
+                    await dbClient
+                        .from("orders")
+                        .select("id, order_number, customer_id, user_id, order_type, status, subtotal, tax_rate, tax_amount, total, created_at")
+                        .eq("customer_id", customerId)
+                        .order("created_at", { ascending: false });
+
+                if (customerOrdersError) {
+                    console.warn("Could not load customer-linked orders:",
+                        customerOrdersError.message);
+                } else {
+                    for (const order of customerOrders || []) {
+                        if (!knownIds.has(String(order.id)) &&
+                            (!order.user_id || order.user_id === currentUserId)) {
+                            allOrders.push(order);
+                            knownIds.add(String(order.id));
+                        }
+                    }
+                }
+            }
+
+            allOrders.sort((a, b) =>
+                new Date(b.created_at || 0) - new Date(a.created_at || 0)
+            );
+
+            updateSummary();
+            renderOrders();
+
+        } catch (error) {
+            console.error("My Orders loading error:", error);
+
+            allOrders = [];
+            updateSummary();
+
+            message.hidden = false;
+            message.innerHTML = `
+                <div class="orders-error">
+                    <h3>Unable to load your orders</h3>
+                    <p>${escapeHTML(error.message || "Please try again.")}</p>
+                    <p>Check your Supabase connection and the orders table's SELECT policy.</p>
+                </div>`;
+        } finally {
+            refreshButton.disabled = false;
+            refreshButton.textContent = "↻ Refresh";
+        }
+    }
+
+    async function showOrderDetails(orderId) {
+        // Only allow opening an order already retrieved for this guest.
+        const order = allOrders.find(item => String(item.id) === String(orderId));
+        if (!order) return;
+
+        modal.hidden = false;
+        document.body.classList.add("order-modal-open");
+
+        modalContent.innerHTML = `<p class="order-details-loading">Loading purchased items...</p>`;
+
+        try {
+            const { data: items, error } = await dbClient
+                .from("order_items")
+                .select("id, order_id, item_name, quantity, unit_price, line_total")
+                .eq("order_id", order.id)
+                .order("created_at", { ascending: true });
+
+            if (error) throw error;
+
+            const safeItems = items || [];
+
+            modalContent.innerHTML = `
+                <div class="order-details-meta">
+                    <div>
+                        <span>Order Number</span>
+                        <strong>#${escapeHTML(orderNumber(order))}</strong>
+                    </div>
+                    <div>
+                        <span>Status</span>
+                        <strong class="order-details-status">${escapeHTML(statusLabel(order.status))}</strong>
+                    </div>
+                    <div>
+                        <span>Order Date</span>
+                        <strong>${escapeHTML(formatDate(order.created_at))}</strong>
+                    </div>
+                    <div>
+                        <span>Order Type</span>
+                        <strong>${escapeHTML(orderTypeLabel(order.order_type))}</strong>
+                    </div>
+                </div>
+
+                <h3 class="order-items-heading">Items Ordered</h3>
+
+                ${safeItems.length ? `
+                    <div class="order-items-list">
+                        ${safeItems.map(item => `
+                            <div class="order-item-row">
+                                <div>
+                                    <strong>${escapeHTML(item.item_name || "Menu item")}</strong>
+                                    <span>${Number(item.quantity) || 0} × ${money(item.unit_price)}</span>
+                                </div>
+                                <strong>${money(item.line_total)}</strong>
+                            </div>
+                        `).join("")}
+                    </div>
+                ` : `
+                    <div class="orders-detail-empty">
+                        Item details are not available for this order.
+                    </div>
+                `}
+
+                <div class="order-details-totals">
+                    <div><span>Subtotal</span><strong>${money(order.subtotal)}</strong></div>
+                    <div><span>Tax (${(Number(order.tax_rate) || 0) * 100}%)</span><strong>${money(order.tax_amount)}</strong></div>
+                    <div class="grand-total"><span>Total</span><strong>${money(order.total)}</strong></div>
+                </div>
+            `;
+        } catch (error) {
+            console.error("Order detail loading error:", error);
+
+            modalContent.innerHTML = `
+                <div class="orders-error">
+                    <h3>Unable to load order items</h3>
+                    <p>${escapeHTML(error.message || "Please try again.")}</p>
+                    <p>Check the SELECT policy on the order_items table.</p>
+                </div>`;
+        }
+    }
+
+    function closeModal() {
+        modal.hidden = true;
+        document.body.classList.remove("order-modal-open");
+    }
+
+    ordersList.addEventListener("click", event => {
+        const button = event.target.closest("[data-order-id]");
+        if (button) showOrderDetails(button.dataset.orderId);
+    });
+
+    modal.addEventListener("click", event => {
+        if (event.target.closest("[data-close-modal]")) closeModal();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !modal.hidden) closeModal();
+    });
+
+    searchInput.addEventListener("input", renderOrders);
+    statusFilter.addEventListener("change", renderOrders);
+    refreshButton.addEventListener("click", loadOrders);
+
+    window.addEventListener("storage", event => {
+        if (event.key === CART_KEY) updateCartCounts();
+    });
+
+    updateCartCounts();
+    loadOrders();
+});
+</script>
+<script src="../js/branding.js"></script>
+
+<script src="../js/mad-munch-ai.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,897 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RestoPOS | Reports & Analytics</title>
+
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/reports.css">
+    <link rel="stylesheet" href="css/layout-consistency.css">
+    <link rel="stylesheet" href="css/mad-munch-ai.css">
+</head>
+
+<body data-protected="admin" style="visibility:hidden">
+<div class="app">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-icon">🍽</div>
+            <div class="brand-text">
+                <h2>RESTOPOS</h2>
+                <p>Restaurant Management</p>
+            </div>
+        </div>
+
+        <p class="section-label">SWITCH PORTAL</p>
+        <div class="portal-switch">
+            <button class="portal-btn active" data-portal="admin" type="button">🖥️ Admin</button>
+            <button class="portal-btn" data-portal="guest" type="button">👤 Guest</button>
+        </div>
+
+        <p class="section-label" id="nav-label">ADMIN NAVIGATION</p>
+        <nav class="navigation" id="navigation"></nav>
+
+        <div class="sidebar-footer">
+            <div>● POS Interface</div>
+            <div>Restaurant POS v1.0</div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Reports</h1>
+                <p class="page-subtitle">Track sales, orders, payments, and restaurant performance.</p>
+            </div>
+            <div class="topbar-actions">
+                <span class="status" id="databaseStatus">● Connecting to database...</span>
+                <div class="avatar">A</div>
+            </div>
+        </header>
+
+        <div class="content">
+            <div class="page-heading">
+                <div>
+                    <h2>Sales Overview</h2>
+                    <p>Review sales, orders, menu performance, and payment activity for your selected period.</p>
+                </div>
+                <button class="button button-primary" id="exportCsv" type="button">⇩ Export CSV</button>
+            </div>
+
+            <div id="notice" class="notice hidden" role="alert"></div>
+
+            <section class="filter-panel">
+                <div class="filters">
+                    <div class="field">
+                        <label for="startDate">Start date</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div class="field">
+                        <label for="endDate">End date</label>
+                        <input type="date" id="endDate">
+                    </div>
+                    <div class="field">
+                        <label for="orderStatus">Order status</label>
+                        <select id="orderStatus">
+                            <option value="all">All statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="preparing">Preparing</option>
+                            <option value="ready">Ready</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="button button-primary" id="applyFilters" type="button">Apply Filters</button>
+                        <button class="button button-secondary" id="last7" type="button">Last 7 Days</button>
+                        <button class="button button-secondary" id="thisMonth" type="button">This Month</button>
+                        <button class="button button-secondary" id="resetFilters" type="button">Reset</button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-title">Key Performance Indicators</div>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-label">Net Sales</span><span class="stat-icon icon-orange">₱</span></div>
+                    <div class="stat-value" id="netSales">₱0.00</div>
+                    <div class="stat-note">Excludes cancelled orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-label">Total Orders</span><span class="stat-icon icon-blue">▤</span></div>
+                    <div class="stat-value" id="totalOrders">0</div>
+                    <div class="stat-note">Orders in the selected period</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-label">Average Order Value</span><span class="stat-icon icon-green">↗</span></div>
+                    <div class="stat-value" id="averageOrder">₱0.00</div>
+                    <div class="stat-note">Net sales divided by valid orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-label">Tax Collected on Orders</span><span class="stat-icon icon-red">%</span></div>
+                    <div class="stat-value" id="taxTotal">₱0.00</div>
+                    <div class="stat-note">Tax recorded on non-cancelled orders</div>
+                </div>
+            </section>
+
+            <div class="two-column">
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div><h3>Sales Trend</h3><small>Daily sales for the selected period</small></div>
+                    </div>
+                    <div id="salesChart" class="chart"><div class="chart-empty">Loading sales data...</div></div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div><h3>Payment Methods</h3><small>Recorded paid payment amounts</small></div>
+                    </div>
+                    <div id="paymentBreakdown" class="list-container"><div class="chart-empty">Loading payment data...</div></div>
+                </section>
+            </div>
+
+            <section class="menu-engineering-section">
+                <div class="menu-engineering-header">
+                    <div>
+                        <h2>Menu Engineering</h2>
+                        <p>Classify menu items by popularity and contribution margin.</p>
+                    </div>
+                    <button class="button button-primary" type="button" id="refreshEngineering">Refresh Analysis</button>
+                </div>
+
+                <div class="engineering-summary">
+                    <div class="engineering-summary-card"><span>Total Units Sold</span><strong id="engineeringUnits">0</strong></div>
+                    <div class="engineering-summary-card"><span>Total Sales Revenue</span><strong id="engineeringRevenue">₱0.00</strong></div>
+                    <div class="engineering-summary-card"><span>Estimated Contribution</span><strong id="engineeringContribution">—</strong></div>
+                    <div class="engineering-summary-card"><span>Items Missing Food Cost</span><strong id="engineeringMissingCosts">0</strong></div>
+                </div>
+
+                <div id="engineeringNotice" class="engineering-notice info" role="status">Menu engineering analysis will appear here.</div>
+
+                <div class="engineering-cards">
+                    <article class="engineering-card stars">
+                        <h3>⭐ Stars</h3><p>Popular · High margin</p>
+                        <span class="engineering-count" id="stars-count">0</span>
+                        <div id="stars-items"><p class="engineering-no-items">No items yet</p></div>
+                    </article>
+                    <article class="engineering-card plowhorses">
+                        <h3>🐴 Plowhorses</h3><p>Popular · Low margin</p>
+                        <span class="engineering-count" id="plowhorses-count">0</span>
+                        <div id="plowhorses-items"><p class="engineering-no-items">No items yet</p></div>
+                    </article>
+                    <article class="engineering-card puzzles">
+                        <h3>🧩 Puzzles</h3><p>Less popular · High margin</p>
+                        <span class="engineering-count" id="puzzles-count">0</span>
+                        <div id="puzzles-items"><p class="engineering-no-items">No items yet</p></div>
+                    </article>
+                    <article class="engineering-card dogs">
+                        <h3>🐶 Dogs</h3><p>Less popular · Low margin</p>
+                        <span class="engineering-count" id="dogs-count">0</span>
+                        <div id="dogs-items"><p class="engineering-no-items">No items yet</p></div>
+                    </article>
+                </div>
+            </section>
+
+            <div class="two-column">
+                <section class="panel">
+                    <div class="panel-heading"><div><h3>Order Status</h3><small>Distribution in the selected period</small></div></div>
+                    <div id="statusBreakdown" class="list-container"><div class="chart-empty">Loading order statuses...</div></div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-heading"><div><h3>Report Notes</h3><small>How to interpret your figures</small></div></div>
+                    <div style="font-size:12px;color:#687581;line-height:1.8">
+                        <p><strong>Sales overview:</strong> includes all non-cancelled orders matching the selected status and date filters.</p>
+                        <p><strong>Menu Engineering:</strong> independently uses completed orders only, so pending or cancelled orders do not inflate item popularity or revenue.</p>
+                        <p><strong>Contribution margin:</strong> menu price minus food cost per serving. It is not net profit because operating expenses are not included.</p>
+                    </div>
+                </section>
+            </div>
+
+            <section class="table-panel">
+                <div class="table-header">
+                    <div>
+                        <h3>Recent Orders in Report</h3>
+                        <small style="color:var(--muted);font-size:11px;display:block;margin-top:5px">Latest 50 orders matching your filters</small>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr><th>Order No.</th><th>Date</th><th>Order Type</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="ordersTable"><tr><td colspan="7" class="empty-row">Loading orders...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="footer-note">Report figures are calculated from records available to your account in Supabase.</div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js" defer></script>
+
+<script>
+(function () {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const state = {
+        orders: [],
+        items: [],
+        payments: [],
+        menuItems: [],
+        filteredOrders: [],
+        filteredItems: [],
+        filteredPayments: [],
+        engineering: [],
+        loading: false
+    };
+
+    const cancelledStatuses = ["cancelled", "canceled"];
+
+    const money = value => "₱" + Number(value || 0).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    const number = value => Number(value || 0).toLocaleString("en-PH");
+
+    const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+
+    function localDateString(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+
+    function setDateRange(start, end) {
+        $("startDate").value = localDateString(start);
+        $("endDate").value = localDateString(end);
+    }
+
+    function showNotice(message, type = "info") {
+        const notice = $("notice");
+        notice.textContent = message;
+        notice.className = "notice " + type;
+    }
+
+    function hideNotice() {
+        $("notice").classList.add("hidden");
+    }
+
+    function setDatabaseStatus(message, type = "info") {
+        const element = $("databaseStatus");
+        if (!element) return;
+        element.textContent = message;
+        element.dataset.connection = type;
+    }
+
+    function setEngineeringNotice(message, type = "info") {
+        const notice = $("engineeringNotice");
+        if (!notice) return;
+        notice.textContent = message;
+        notice.className = `engineering-notice ${type}`;
+    }
+
+    function isCancelled(order) {
+        return cancelledStatuses.includes(String(order.status || "").toLowerCase());
+    }
+
+    function dateInRange(value, start, endExclusive) {
+        if (!value) return false;
+        const time = new Date(value).getTime();
+        return Number.isFinite(time) && time >= start.getTime() && time < endExclusive.getTime();
+    }
+
+    function getSelectedRange() {
+        const startValue = $("startDate").value;
+        const endValue = $("endDate").value;
+
+        if (!startValue || !endValue) throw new Error("Please select both a start date and an end date.");
+
+        const [sy, sm, sd] = startValue.split("-").map(Number);
+        const [ey, em, ed] = endValue.split("-").map(Number);
+        const start = new Date(sy, sm - 1, sd);
+        const end = new Date(ey, em - 1, ed);
+
+        if (start > end) throw new Error("The start date cannot be later than the end date.");
+
+        const endExclusive = new Date(end);
+        endExclusive.setDate(endExclusive.getDate() + 1);
+        return { start, end, endExclusive };
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "—";
+        return date.toLocaleString("en-PH", {
+            year: "numeric", month: "short", day: "2-digit",
+            hour: "2-digit", minute: "2-digit"
+        });
+    }
+
+    function formatShortDate(value) {
+        return new Date(value).toLocaleDateString("en-PH", { month: "short", day: "numeric" });
+    }
+
+    function statusClass(status) {
+        return String(status || "unknown").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    }
+
+    async function fetchAllRows(table, select, configureQuery) {
+        const pageSize = 1000;
+        let from = 0;
+        const allRows = [];
+
+        while (true) {
+            let query = db.from(table).select(select);
+            if (configureQuery) query = configureQuery(query);
+
+            const { data, error } = await query.range(from, from + pageSize - 1);
+            if (error) throw error;
+
+            const rows = data || [];
+            allRows.push(...rows);
+            if (rows.length < pageSize) break;
+            from += pageSize;
+        }
+        return allRows;
+    }
+
+    async function fetchRelatedRows(table, select, orderIds) {
+        if (!orderIds.length) return [];
+        const batchSize = 150;
+        const results = [];
+
+        for (let i = 0; i < orderIds.length; i += batchSize) {
+            const ids = orderIds.slice(i, i + batchSize);
+            const rows = await fetchAllRows(table, select, query => query.in("order_id", ids));
+            results.push(...rows);
+        }
+        return results;
+    }
+
+    async function loadReports() {
+        if (state.loading) return;
+
+        state.loading = true;
+        hideNotice();
+        setDatabaseStatus("● Loading database...", "loading");
+
+        $("applyFilters").disabled = true;
+        $("applyFilters").textContent = "Loading...";
+
+        try {
+            if (typeof db === "undefined" || !db || typeof db.from !== "function") {
+                throw new Error("Supabase client was not found. Check js/config.js and confirm it initializes the client as db.");
+            }
+
+            const { start, endExclusive } = getSelectedRange();
+            const startISO = start.toISOString();
+            const endISO = endExclusive.toISOString();
+
+            const orders = await fetchAllRows(
+                "orders",
+                "id, order_number, order_type, status, subtotal, tax_amount, total, created_at",
+                query => query.gte("created_at", startISO)
+                    .lt("created_at", endISO)
+                    .order("created_at", { ascending: false })
+            );
+
+            const orderIds = orders.map(order => order.id);
+
+            const [items, payments, menuItems] = await Promise.all([
+                fetchRelatedRows("order_items",
+                    "id, order_id, menu_item_id, item_name, quantity, unit_price, line_total, created_at",
+                    orderIds),
+                fetchRelatedRows("payments",
+                    "id, order_id, amount, payment_method, status, paid_at, created_at",
+                    orderIds),
+                fetchAllRows("menu_items",
+                    "id, name, category, price, food_cost, is_available")
+            ]);
+
+            state.orders = orders;
+            state.items = items;
+            state.payments = payments;
+            state.menuItems = menuItems;
+
+            renderReports();
+            setDatabaseStatus("● Live Database", "connected");
+        } catch (error) {
+            console.error("Reports loading error:", error);
+            setDatabaseStatus("● Database Error", "error");
+
+            showNotice(
+                "Unable to load reports: " + (error.message || "Unknown error") +
+                " Check your Supabase connection, table permissions, and column names.",
+                "error"
+            );
+            clearReports();
+        } finally {
+            state.loading = false;
+            $("applyFilters").disabled = false;
+            $("applyFilters").textContent = "Apply Filters";
+        }
+    }
+
+    function clearReports() {
+        const setText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
+        const setHTML = (id, value) => { const el = $(id); if (el) el.innerHTML = value; };
+
+        setText("netSales", money(0));
+        setText("totalOrders", "0");
+        setText("averageOrder", money(0));
+        setText("taxTotal", money(0));
+        setHTML("salesChart", '<div class="chart-empty">No report data available.</div>');
+        setHTML("paymentBreakdown", '<div class="chart-empty">No payment data available.</div>');
+        setText("engineeringUnits", "0");
+        setText("engineeringRevenue", money(0));
+        setText("engineeringContribution", "—");
+        setText("engineeringMissingCosts", "0");
+
+        for (const [countId, listId] of [
+            ["stars-count", "stars-items"],
+            ["plowhorses-count", "plowhorses-items"],
+            ["puzzles-count", "puzzles-items"],
+            ["dogs-count", "dogs-items"]
+        ]) {
+            setText(countId, "0");
+            setHTML(listId, '<p class="engineering-no-items">No items yet</p>');
+        }
+
+        setEngineeringNotice("Unable to calculate Menu Engineering until report data loads successfully.", "warning");
+        setHTML("statusBreakdown", '<div class="chart-empty">No order data available.</div>');
+        setHTML("ordersTable", '<tr><td colspan="7" class="empty-row">No report data available.</td></tr>');
+    }
+
+    function renderReports() {
+        const range = getSelectedRange();
+        const statusFilter = $("orderStatus").value;
+
+        state.filteredOrders = state.orders.filter(order =>
+            statusFilter === "all" || String(order.status || "").toLowerCase() === statusFilter
+        );
+
+        const selectedOrderIds = new Set(state.filteredOrders.map(order => order.id));
+        state.filteredItems = state.items.filter(item => selectedOrderIds.has(item.order_id));
+        state.filteredPayments = state.payments.filter(payment => selectedOrderIds.has(payment.order_id));
+
+        renderStats();
+        renderSalesChart(range);
+        renderPaymentBreakdown();
+        renderMenuEngineering(range);
+        renderStatusBreakdown();
+        renderOrdersTable();
+    }
+
+    function renderStats() {
+        const validOrders = state.filteredOrders.filter(order => !isCancelled(order));
+        const sales = validOrders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+        const tax = validOrders.reduce((sum, order) => sum + Number(order.tax_amount || 0), 0);
+
+        $("netSales").textContent = money(sales);
+        $("totalOrders").textContent = number(state.filteredOrders.length);
+        $("averageOrder").textContent = money(validOrders.length ? sales / validOrders.length : 0);
+        $("taxTotal").textContent = money(tax);
+    }
+
+    function renderSalesChart(range) {
+        const validOrders = state.filteredOrders.filter(order => !isCancelled(order));
+        const dayCount = Math.max(1, Math.round((range.endExclusive - range.start) / 86400000));
+        const dates = [];
+
+        if (dayCount <= 14) {
+            for (let i = 0; i < dayCount; i++) {
+                const date = new Date(range.start);
+                date.setDate(date.getDate() + i);
+                dates.push({ key: localDateString(date), label: formatShortDate(date), value: 0 });
+            }
+        } else {
+            const cursor = new Date(range.start);
+            while (cursor < range.endExclusive) {
+                const bucketStart = new Date(cursor);
+                const bucketEnd = new Date(cursor);
+                bucketEnd.setDate(bucketEnd.getDate() + 7);
+                dates.push({
+                    key: localDateString(bucketStart),
+                    label: formatShortDate(bucketStart),
+                    start: bucketStart,
+                    end: bucketEnd,
+                    value: 0
+                });
+                cursor.setDate(cursor.getDate() + 7);
+            }
+        }
+
+        validOrders.forEach(order => {
+            if (!order.created_at) return;
+            const date = new Date(order.created_at);
+            if (Number.isNaN(date.getTime())) return;
+
+            const bucket = dayCount <= 14
+                ? dates.find(item => item.key === localDateString(date))
+                : dates.find(item => date >= item.start && date < item.end);
+
+            if (bucket) bucket.value += Number(order.total || 0);
+        });
+
+        const maxValue = Math.max(1, ...dates.map(item => item.value));
+        $("salesChart").innerHTML = dates.map(item => {
+            const height = item.value > 0 ? Math.max(3, item.value / maxValue * 100) : 0;
+            return `
+                <div class="chart-column" title="${safe(item.label)}: ${safe(money(item.value))}">
+                    <div class="chart-value">${item.value ? safe(money(item.value)) : "—"}</div>
+                    <div class="chart-track"><div class="chart-bar" style="height:${height}%"></div></div>
+                    <div class="chart-label">${safe(item.label)}</div>
+                </div>`;
+        }).join("");
+    }
+
+    function renderPaymentBreakdown() {
+        const validOrderIds = new Set(state.filteredOrders.filter(order => !isCancelled(order)).map(order => order.id));
+        const totals = {};
+
+        state.filteredPayments.forEach(payment => {
+            if (!validOrderIds.has(payment.order_id)) return;
+            if (String(payment.status || "").toLowerCase() !== "paid") return;
+
+            const method = String(payment.payment_method || "Unspecified");
+            totals[method] = (totals[method] || 0) + Number(payment.amount || 0);
+        });
+
+        const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+        const max = Math.max(1, ...entries.map(entry => entry[1]));
+
+        if (!entries.length) {
+            $("paymentBreakdown").innerHTML = '<div class="chart-empty">No paid payment records for this period.</div>';
+            return;
+        }
+
+        $("paymentBreakdown").innerHTML = entries.map(([method, amount]) => `
+            <div class="progress-item">
+                <div class="progress-heading"><span class="name">${safe(method)}</span><span class="amount">${safe(money(amount))}</span></div>
+                <div class="progress-track"><div class="progress-bar" style="width:${amount / max * 100}%"></div></div>
+            </div>`).join("");
+    }
+
+    function renderMenuEngineering(range) {
+        const completedOrders = state.orders.filter(order =>
+            String(order.status || "").toLowerCase() === "completed" &&
+            dateInRange(order.created_at, range.start, range.endExclusive)
+        );
+
+        const completedOrderIds = new Set(completedOrders.map(order => order.id));
+        const completedItems = state.items.filter(item => completedOrderIds.has(item.order_id));
+        const menuById = new Map(state.menuItems.map(item => [String(item.id), item]));
+        const totalsById = new Map();
+        const totalsByName = new Map();
+
+        let totalUnits = 0;
+        let totalRevenue = 0;
+
+        completedItems.forEach(soldItem => {
+            const quantity = Number(soldItem.quantity || 0);
+            const revenue = Number(soldItem.line_total ?? (Number(soldItem.unit_price || 0) * quantity));
+            totalUnits += quantity;
+            totalRevenue += revenue;
+
+            const menuItem = soldItem.menu_item_id ? menuById.get(String(soldItem.menu_item_id)) : null;
+            const name = String(menuItem?.name || soldItem.item_name || "Unnamed item");
+            const key = menuItem ? "id:" + String(menuItem.id) : "name:" + name.toLowerCase();
+            const map = menuItem ? totalsById : totalsByName;
+
+            if (!map.has(key)) map.set(key, { key, menuItem: menuItem || null, name, quantity: 0, revenue: 0 });
+
+            const total = map.get(key);
+            total.quantity += quantity;
+            total.revenue += revenue;
+        });
+
+        const soldTotals = [...totalsById.values(), ...totalsByName.values()];
+        const soldMenuIds = new Set([...totalsById.values()].filter(row => row.menuItem).map(row => String(row.menuItem.id)));
+
+        state.menuItems.forEach(menuItem => {
+            const id = String(menuItem.id);
+            if (soldMenuIds.has(id)) return;
+            soldTotals.push({
+                key: "id:" + id,
+                menuItem,
+                name: menuItem.name || "Unnamed item",
+                quantity: 0,
+                revenue: 0
+            });
+        });
+
+        const menuItemCount = soldTotals.length;
+        const averageQuantity = menuItemCount ? totalUnits / menuItemCount : 0;
+        const popularityThreshold = averageQuantity * 0.70;
+
+        const hasValidCost = row => {
+            const cost = row.menuItem?.food_cost;
+            return cost !== null && cost !== undefined &&
+                String(cost).trim() !== "" &&
+                Number.isFinite(Number(cost)) && Number(cost) >= 0;
+        };
+
+        const marginRows = soldTotals.filter(hasValidCost);
+        const averageMargin = marginRows.length
+            ? marginRows.reduce((sum, row) => sum + (Number(row.menuItem.price || 0) - Number(row.menuItem.food_cost)), 0) / marginRows.length
+            : null;
+
+        let estimatedContribution = 0;
+        let itemsWithCost = 0;
+        let missingCostCount = 0;
+
+        const engineering = soldTotals.map(row => {
+            const menuItem = row.menuItem;
+            const price = menuItem?.price !== null && menuItem?.price !== undefined ? Number(menuItem.price) : null;
+            const hasCost = hasValidCost(row);
+            const cost = hasCost ? Number(menuItem.food_cost) : null;
+            const margin = price !== null && hasCost ? price - cost : null;
+
+            let classification = "uncosted";
+            let action = "Add or verify the menu item's food cost before evaluating its margin.";
+
+            if (margin !== null) {
+                const popular = row.quantity >= popularityThreshold;
+                const highMargin = averageMargin !== null && margin >= averageMargin;
+
+                if (averageMargin === null) {
+                    classification = "uncosted";
+                    action = "Not enough cost information is available to compare margins.";
+                } else if (popular && highMargin) {
+                    classification = "stars";
+                    action = "Maintain quality and availability. Keep this item visible.";
+                } else if (popular && !highMargin) {
+                    classification = "plowhorses";
+                    action = "Review portion sizes, ingredient costs, and pricing without reducing quality.";
+                } else if (!popular && highMargin) {
+                    classification = "puzzles";
+                    action = "Test menu placement, descriptions, and staff recommendations.";
+                } else {
+                    classification = "dogs";
+                    action = "Review demand, recipe cost, and feedback before revising this item.";
+                }
+
+                estimatedContribution += margin * row.quantity;
+                itemsWithCost++;
+            } else {
+                missingCostCount++;
+            }
+
+            return {
+                ...row, price, cost, margin, classification, action,
+                category: menuItem?.category || "Uncategorized"
+            };
+        });
+
+        state.engineering = engineering;
+
+        $("engineeringUnits").textContent = number(totalUnits);
+        $("engineeringRevenue").textContent = money(totalRevenue);
+        $("engineeringContribution").textContent = itemsWithCost ? money(estimatedContribution) : "—";
+        $("engineeringMissingCosts").textContent = number(missingCostCount);
+
+        if (!completedOrders.length) {
+            setEngineeringNotice("No completed orders were found in the selected date range. Only completed orders are included in Menu Engineering.", "info");
+        } else if (missingCostCount > 0) {
+            setEngineeringNotice(
+                `${missingCostCount} menu item(s) do not have a valid food cost. Add food costs in Menu Management to complete the profitability analysis.`,
+                "warning"
+            );
+        } else {
+            setEngineeringNotice("Analysis refreshed using completed orders and the current menu prices and food costs.", "info");
+        }
+
+        renderEngineeringCards(engineering);
+    }
+
+    function renderEngineeringCards(items) {
+        const categories = {
+            stars: ["stars-items", "stars-count"],
+            plowhorses: ["plowhorses-items", "plowhorses-count"],
+            puzzles: ["puzzles-items", "puzzles-count"],
+            dogs: ["dogs-items", "dogs-count"]
+        };
+
+        Object.entries(categories).forEach(([key, [listId, countId]]) => {
+            const list = $(listId);
+            const count = $(countId);
+            if (!list || !count) return;
+
+            const matching = items.filter(item => item.classification === key);
+            count.textContent = number(matching.length);
+
+            list.innerHTML = matching.length
+                ? matching.map(item => `
+                    <div class="engineering-card-item">
+                        <span>${safe(item.name)}</span>
+                        <strong>${number(item.quantity)} sold</strong>
+                    </div>`).join("")
+                : '<p class="engineering-no-items">No items yet</p>';
+        });
+    }
+
+    function renderStatusBreakdown() {
+        const totals = {};
+        state.filteredOrders.forEach(order => {
+            const status = String(order.status || "unknown");
+            totals[status] = (totals[status] || 0) + 1;
+        });
+
+        const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+        const max = Math.max(1, ...entries.map(entry => entry[1]));
+
+        if (!entries.length) {
+            $("statusBreakdown").innerHTML = '<div class="chart-empty">No orders for this period.</div>';
+            return;
+        }
+
+        $("statusBreakdown").innerHTML = entries.map(([status, count]) => `
+            <div class="progress-item">
+                <div class="progress-heading">
+                    <span class="name"><span class="status ${safe(statusClass(status))}">${safe(status)}</span></span>
+                    <span class="amount">${number(count)} orders</span>
+                </div>
+                <div class="progress-track"><div class="progress-bar" style="width:${count / max * 100}%"></div></div>
+            </div>`).join("");
+    }
+
+    function renderOrdersTable() {
+        const rows = [...state.filteredOrders]
+            .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+            .slice(0, 50);
+
+        if (!rows.length) {
+            $("ordersTable").innerHTML = '<tr><td colspan="7" class="empty-row">No orders match the selected filters.</td></tr>';
+            return;
+        }
+
+        $("ordersTable").innerHTML = rows.map(order => `
+            <tr>
+                <td>#${safe(order.order_number ?? String(order.id || "").slice(0, 8))}</td>
+                <td>${safe(formatDate(order.created_at))}</td>
+                <td>${safe(order.order_type || "—")}</td>
+                <td>${safe(money(order.subtotal))}</td>
+                <td>${safe(money(order.tax_amount))}</td>
+                <td><strong>${safe(money(order.total))}</strong></td>
+                <td><span class="status ${safe(statusClass(order.status))}">${safe(order.status || "unknown")}</span></td>
+            </tr>`).join("");
+    }
+
+    function csvCell(value) {
+        let text = String(value ?? "");
+        if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+        return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    function exportCsv() {
+        if (!state.filteredOrders.length) {
+            showNotice("There are no orders to export for the selected filters.", "info");
+            return;
+        }
+
+        const headers = ["Order Number", "Date", "Order Type", "Status", "Subtotal", "Tax Amount", "Total"];
+        const rows = state.filteredOrders.map(order => [
+            order.order_number ?? order.id,
+            order.created_at,
+            order.order_type,
+            order.status,
+            Number(order.subtotal || 0).toFixed(2),
+            Number(order.tax_amount || 0).toFixed(2),
+            Number(order.total || 0).toFixed(2)
+        ]);
+
+        const csv = [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `restopos-report-${$("startDate").value}-to-${$("endDate").value}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    function resetRange() {
+        const today = new Date();
+        setDateRange(new Date(today.getFullYear(), today.getMonth(), 1), today);
+    }
+
+    function bindClick(id, callback) {
+        const element = $(id);
+        if (element) element.addEventListener("click", callback);
+        else console.warn(`Reports: Element #${id} was not found.`);
+    }
+
+    bindClick("applyFilters", loadReports);
+    bindClick("exportCsv", exportCsv);
+
+    // Only one listener for Refresh Analysis.
+    bindClick("refreshEngineering", async () => {
+        const button = $("refreshEngineering");
+        if (state.loading) return;
+
+        button.disabled = true;
+        button.textContent = "Refreshing...";
+
+        try {
+            await loadReports();
+        } catch (error) {
+            console.error("Refresh Analysis failed:", error);
+            showNotice("Refresh failed: " + (error.message || "Unknown error"), "error");
+        } finally {
+            button.disabled = false;
+            button.textContent = "Refresh Analysis";
+        }
+    });
+
+    bindClick("last7", () => {
+        const end = new Date();
+        const start = new Date();
+        start.setDate(start.getDate() - 6);
+        setDateRange(start, end);
+        loadReports();
+    });
+
+    bindClick("thisMonth", () => {
+        const today = new Date();
+        setDateRange(new Date(today.getFullYear(), today.getMonth(), 1), today);
+        loadReports();
+    });
+
+    bindClick("resetFilters", () => {
+        resetRange();
+        $("orderStatus").value = "all";
+        loadReports();
+    });
+
+    $("orderStatus").addEventListener("change", renderReports);
+
+    // Keep sales, bestsellers and Menu Engineering current when the database changes.
+    if (db?.channel) {
+        let realtimeTimer = null;
+        const scheduleRealtimeRefresh = () => {
+            clearTimeout(realtimeTimer);
+            realtimeTimer = setTimeout(() => {
+                if (state.loading) {
+                    scheduleRealtimeRefresh();
+                    return;
+                }
+                loadReports();
+            }, 650);
+        };
+        db.channel("admin-reports-live")
+            .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, scheduleRealtimeRefresh)
+            .on("postgres_changes", { event: "*", schema: "public", table: "order_items" }, scheduleRealtimeRefresh)
+            .on("postgres_changes", { event: "*", schema: "public", table: "menu_items" }, scheduleRealtimeRefresh)
+            .subscribe(status => {
+                if (status === "CHANNEL_ERROR") {
+                    console.warn("Reports Realtime subscription failed. Use Refresh Analysis to reload data.");
+                }
+            });
+    }
+
+    resetRange();
+    loadReports();
+})();
+</script>
+
+<script src="js/sidebar.js"></script>
+<script src="js/branding.js"></script>
+
+<script src="js/mad-munch-ai.js" defer></script>
+</body>
+</html>
